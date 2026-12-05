@@ -59,9 +59,15 @@ class PackageController extends Controller
             });
         }
 
-        // Event Category Filter
+        // Event Category Filter (supports numeric ID or category name)
         if ($category !== 'all' && ! empty($category)) {
-            $query->where('event_category_id', $category);
+            if (is_numeric($category)) {
+                $query->where('event_category_id', $category);
+            } else {
+                $query->whereHas('eventCategory', function ($cq) use ($category) {
+                    $cq->where('name', 'like', '%'.$category.'%');
+                });
+            }
         }
 
         // Package Type Filter (individual vs team package)

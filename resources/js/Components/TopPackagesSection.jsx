@@ -13,10 +13,10 @@ export default function TopPackagesSection({
         if (isCustomer) {
             return `/customer/suppliers/${pkg.supplier_id}?package_id=${pkg.id}`;
         }
-        return `/suppliers/${pkg.supplier_id}`;
+        return route('packages.index', { package_id: pkg.id });
     };
 
-    const exploreAllUrl = isCustomer ? '/customer/suppliers' : '/packages';
+    const exploreAllUrl = isCustomer ? '/customer/suppliers' : route('packages.index');
 
     return (
         <section id="top-packages" className="py-20 sm:py-24 bg-gradient-to-b from-[#F8F5EF] to-white relative overflow-hidden border-t border-[#EFE7D8]/60">
@@ -163,7 +163,7 @@ export default function TopPackagesSection({
                                                     : 'bg-white border border-[#DCC9A8] hover:border-[#C99632] hover:bg-[#EFE7D8] text-[#24221E]'
                                             }`}
                                         >
-                                            {isCustomer ? 'Book Package' : 'Book Now'}
+                                            {isCustomer ? 'Book Package' : 'View Package'}
                                         </Link>
                                     </div>
                                 </div>
@@ -178,7 +178,7 @@ export default function TopPackagesSection({
                         href={exploreAllUrl}
                         className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full border-2 border-[#DCC9A8] hover:border-[#C99632] text-[#24221E] hover:text-[#A87520] font-bold text-xs uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5 shadow-xs hover:shadow-md bg-white"
                     >
-                        <span>Explore All Packages</span>
+                        <span>{isCustomer ? 'Explore All Packages' : 'View All Packages'}</span>
                         <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                         </svg>

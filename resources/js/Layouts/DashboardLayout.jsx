@@ -1,5 +1,5 @@
+import CustomerFooter from '@/Components/CustomerFooter';
 import NotificationBell from '@/Components/NotificationBell';
-import PublicFooter from '@/Components/PublicFooter';
 import Sidebar from '@/Components/Sidebar';
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import PublicLayout from '@/Layouts/PublicLayout';
@@ -38,9 +38,9 @@ export default function DashboardLayout({ children }) {
         return <PublicLayout>{children}</PublicLayout>;
     }
 
-    // For customers, render the responsive Top Navigation layout with consistent homepage footer without any sidebar
+    // For customers, render the responsive Top Navigation layout with customer footer without any sidebar
     if (user?.role === 'customer') {
-        return <CustomerLayout footer={<PublicFooter />}>{children}</CustomerLayout>;
+        return <CustomerLayout footer={<CustomerFooter />}>{children}</CustomerLayout>;
     }
 
     return (

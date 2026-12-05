@@ -1,9 +1,9 @@
+import CustomerFooter from '@/Components/CustomerFooter';
 import CustomerTopNavbar from '@/Components/CustomerTopNavbar';
-import PublicFooter from '@/Components/PublicFooter';
 import { usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
-export default function CustomerLayout({ children, footer = <PublicFooter /> }) {
+export default function CustomerLayout({ children, footer = <CustomerFooter /> }) {
     const { flash } = usePage().props;
     const [visibleFlash, setVisibleFlash] = useState(null);
 

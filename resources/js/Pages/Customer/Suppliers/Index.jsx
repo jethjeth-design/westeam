@@ -132,6 +132,10 @@ export default function Index({
                             className="rounded-xl border border-warmbeige bg-ivory/50 px-3.5 py-2.5 text-xs text-softcharcoal outline-none transition focus:border-champagnegold focus:bg-white focus:ring-2 focus:ring-champagne lg:w-60"
                         >
                             <option value="all">All Event Categories</option>
+                            {selectedCategory !== 'all' &&
+                                !categories.some((cat) => String(cat.id) === String(selectedCategory)) && (
+                                    <option value={selectedCategory}>{selectedCategory}</option>
+                                )}
                             {categories.map((cat) => (
                                 <option key={cat.id} value={cat.id}>
                                     {cat.name}

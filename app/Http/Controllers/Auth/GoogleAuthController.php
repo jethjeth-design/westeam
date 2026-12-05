@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Supplier\CalendarController;
 use App\Models\User;
+use App\Services\BookingIntentService;
 use App\Services\NotificationService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -17,6 +18,10 @@ use Laravel\Socialite\Facades\Socialite;
 
 class GoogleAuthController extends Controller
 {
+    public function __construct(
+        protected BookingIntentService $bookingIntentService
+    ) {}
+
     /**
      * Redirect the user to Google OAuth consent screen.
      */
@@ -28,6 +33,10 @@ class GoogleAuthController extends Controller
             $request->session()->put('oauth_intended_role', $role);
         } else {
             $request->session()->forget('oauth_intended_role');
+        }
+
+        if ($role !== 'supplier') {
+            $this->bookingIntentService->resolvePendingBookingItem($request);
         }
 
         return Socialite::driver('google')->redirect();
@@ -134,6 +143,8 @@ class GoogleAuthController extends Controller
             Auth::login($user, remember: true);
             $request->session()->regenerate();
 
+            $this->bookingIntentService->forgetCustomerIntendedForNonCustomer($request, $user->role);
+
             return match ($user->role) {
                 'admin' => redirect()->intended(route('admin.dashboard', absolute: false)),
                 'supplier' => redirect()->intended(route('supplier.dashboard', absolute: false)),
@@ -187,6 +198,6 @@ class GoogleAuthController extends Controller
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
-        return redirect()->route('customer.dashboard');
+        return redirect()->intended(route('customer.dashboard', absolute: false));
     }
 }

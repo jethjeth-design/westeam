@@ -6,12 +6,22 @@ import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 
-export default function Login({ status, canResetPassword }) {
+export default function Login({ status, canResetPassword, bookingPackage = null, bookingItem = null }) {
     const { errors: pageErrors } = usePage().props;
+    const pendingBooking = bookingItem || bookingPackage;
+    const pendingParams = pendingBooking
+        ? pendingBooking.type === 'service'
+            ? { service_id: pendingBooking.id }
+            : pendingBooking.type === 'supplier'
+                ? { supplier_id: pendingBooking.id }
+                : { package_id: pendingBooking.id }
+        : {};
+
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
         remember: false,
+        ...pendingParams,
     });
 
     const emailError = errors.email || pageErrors?.email;
@@ -38,6 +48,13 @@ export default function Login({ status, canResetPassword }) {
                 </p>
             </div>
 
+            {pendingBooking && (
+                <div className="mt-4 rounded-xl border border-[#DCC9A8] bg-[#F8F5EF] p-3 text-center text-xs text-[#24221E]">
+                    Sign in to your customer account to continue booking{' '}
+                    <span className="font-bold text-[#A87520]">{pendingBooking.name}</span>.
+                </div>
+            )}
+
             {status && (
                 <div className="mt-4 rounded-xl border border-green-200 bg-green-50 p-3 text-center text-sm font-medium text-green-700">
                     {status}
@@ -52,7 +69,10 @@ export default function Login({ status, canResetPassword }) {
 
             {/* Google Authentication */}
             <div className="mt-8">
-                <GoogleButton href={route('auth.google')} text="Continue with Google" />
+                <GoogleButton
+                    href={route('auth.google', pendingBooking ? { role: 'customer', ...pendingParams } : {})}
+                    text="Continue with Google"
+                />
 
                 <div className="relative my-7 flex items-center justify-center">
                     <div className="w-full border-t border-[#E5DFD5]" />
@@ -139,18 +159,22 @@ export default function Login({ status, canResetPassword }) {
                 <span>Don't have an account? </span>
                 <div className="mt-2 flex items-center justify-center gap-2">
                     <Link
-                        href={route('register')}
+                        href={route('register', pendingParams)}
                         className="font-medium text-[#C58B38] transition-colors hover:text-[#A87520] hover:underline"
                     >
                         Register as Customer
                     </Link>
-                    <span className="text-[#DFDAD4]">•</span>
-                    <Link
-                        href={route('supplier.register')}
-                        className="font-medium text-[#C58B38] transition-colors hover:text-[#A87520] hover:underline"
-                    >
-                        Register as Supplier
-                    </Link>
+                    {!pendingBooking && (
+                        <>
+                            <span className="text-[#DFDAD4]">•</span>
+                            <Link
+                                href={route('supplier.register')}
+                                className="font-medium text-[#C58B38] transition-colors hover:text-[#A87520] hover:underline"
+                            >
+                                Register as Supplier
+                            </Link>
+                        </>
+                    )}
                 </div>
             </div>
 

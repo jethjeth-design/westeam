@@ -29,17 +29,17 @@ export default function PublicNavbar() {
     }, []);
 
     const navLinks = [
-        { name: 'HOME', label: 'Home', href: route('home'), active: currentUrl === '/' },
-        { name: 'SUPPLIER', label: 'Supplier', href: route('suppliers.index'), active: currentUrl.startsWith('/suppliers') },
+        { name: 'Home', label: 'Home', href: route('home'), active: currentUrl === '/' },
+        { name: 'Event Partner', label: 'Supplier', href: route('suppliers.index'), active: currentUrl.startsWith('/suppliers') },
         {
-            name: 'SERVICES',
+            name: 'Services',
             label: 'Services',
             href: typeof route === 'function' ? route('customer.services.index') : '/customer/services',
             active: currentUrl.startsWith('/customer/services'),
         },
-        { name: 'EVENT', label: 'Event', href: route('events.index'), active: currentUrl.startsWith('/events') },
-        { name: 'PACKAGES', label: 'Packages', href: route('packages.index'), active: currentUrl.startsWith('/packages') },
-        { name: 'GALLERY', label: 'Gallery', href: route('gallery.index'), active: currentUrl.startsWith('/gallery') },
+        { name: 'Packages', label: 'Packages', href: route('packages.index'), active: currentUrl.startsWith('/packages') },
+        { name: 'Event', label: 'Event', href: route('events.index'), active: currentUrl.startsWith('/events') },
+        { name: 'Gallery', label: 'Gallery', href: route('gallery.index'), active: currentUrl.startsWith('/gallery') },
     ];
 
     const handleSearchSubmit = (e) => {
@@ -52,11 +52,10 @@ export default function PublicNavbar() {
     return (
         <>
             <header
-                className={`sticky top-0 z-40 w-full transition-all duration-300 ${
-                    scrolled
-                        ? 'bg-[#F8F5EF]/95 backdrop-blur-md shadow-sm border-b border-[#EFE7D8]'
-                        : 'bg-[#F8F5EF] border-b border-[#EFE7D8]/80'
-                }`}
+                className={`sticky top-0 z-40 w-full transition-all duration-300 ${scrolled
+                    ? 'bg-[#F8F5EF]/95 backdrop-blur-md shadow-sm border-b border-[#EFE7D8]'
+                    : 'bg-[#F8F5EF] border-b border-[#EFE7D8]/80'
+                    }`}
             >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-20">
@@ -94,11 +93,10 @@ export default function PublicNavbar() {
                                     href={item.href}
                                     title={item.label || item.name}
                                     aria-label={item.label || item.name}
-                                    className={`relative py-1 text-xs lg:text-sm font-semibold tracking-wider transition-all duration-200 ${
-                                        item.active
-                                            ? 'text-[#A87520] font-bold'
-                                            : 'text-[#24221E] hover:text-[#C99632]'
-                                    }`}
+                                    className={`relative py-1 text-xs lg:text-sm font-semibold tracking-wider transition-all duration-200 ${item.active
+                                        ? 'text-[#A87520] font-bold'
+                                        : 'text-[#24221E] hover:text-[#C99632]'
+                                        }`}
                                 >
                                     {item.name}
                                     {item.active && (
@@ -198,11 +196,10 @@ export default function PublicNavbar() {
                                     onClick={() => setMobileMenuOpen(false)}
                                     title={item.label || item.name}
                                     aria-label={item.label || item.name}
-                                    className={`block px-4 py-3 rounded-xl text-sm font-semibold tracking-wider transition-colors ${
-                                        item.active
-                                            ? 'bg-[#EFE7D8] text-[#A87520] font-bold shadow-2xs'
-                                            : 'text-[#24221E] hover:bg-[#EFE7D8]/60 hover:text-[#C99632]'
-                                    }`}
+                                    className={`block px-4 py-3 rounded-xl text-sm font-semibold tracking-wider transition-colors ${item.active
+                                        ? 'bg-[#EFE7D8] text-[#A87520] font-bold shadow-2xs'
+                                        : 'text-[#24221E] hover:bg-[#EFE7D8]/60 hover:text-[#C99632]'
+                                        }`}
                                 >
                                     {item.name}
                                 </Link>

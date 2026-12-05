@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\BookingIntentService;
 use App\Services\NotificationService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -17,12 +18,21 @@ use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
+    public function __construct(
+        protected BookingIntentService $bookingIntentService
+    ) {}
+
     /**
      * Customer registration page.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('Auth/Register');
+        $bookingItem = $this->bookingIntentService->resolvePendingBookingItem($request);
+
+        return Inertia::render('Auth/Register', [
+            'bookingItem' => $bookingItem,
+            'bookingPackage' => ($bookingItem && $bookingItem['type'] === 'package') ? $bookingItem : null,
+        ]);
     }
 
     /**
@@ -67,7 +77,9 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('dashboard');
+        $this->bookingIntentService->resolvePendingBookingItem($request);
+
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 
     /*
