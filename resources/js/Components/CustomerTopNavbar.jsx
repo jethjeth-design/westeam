@@ -48,7 +48,7 @@ export default function CustomerTopNavbar() {
     // Main navigation visible links: Dashboard, Gallery, Services, Packages, Message, Payment
     const mainNavLinks = [
         {
-            name: 'Dashboard',
+            name: 'Home',
             href: route('customer.dashboard'),
             active: currentUrl === '/customer/dashboard' || currentUrl === '/dashboard',
         },
@@ -180,15 +180,8 @@ export default function CustomerTopNavbar() {
                             ))}
                         </nav>
 
-                        {/* Desktop Right Side: Book Now CTA, Notifications Bell & Profile Dropdown */}
+                        {/* Desktop Right Side: Notifications Bell & Profile Dropdown */}
                         <div className="hidden lg:flex items-center gap-3">
-                            <Link
-                                href={route('customer.bookings.create')}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#C99632] to-[#A87520] text-white text-xs font-bold hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all shadow-xs"
-                            >
-                                <span>Book Now</span>
-                            </Link>
-
                             <NotificationBell className="bg-white border border-[#EFE7D8] rounded-xl shadow-2xs hover:border-[#C99632]/50 transition-colors" />
 
                             <div className="h-6 w-px bg-[#EFE7D8]" />
@@ -342,13 +335,6 @@ export default function CustomerTopNavbar() {
                                 <p className="text-xs font-bold text-[#24221E] truncate">{user?.name}</p>
                                 <p className="text-[11px] text-[#77736C] truncate">{user?.email}</p>
                             </div>
-                            <Link
-                                href={route('customer.bookings.create')}
-                                onClick={() => setMobileMenuOpen(false)}
-                                className="px-3 py-1.5 rounded-xl bg-[#C99632] text-white text-[11px] font-bold shadow-2xs"
-                            >
-                                Book Now
-                            </Link>
                         </div>
 
                         {/* Main Nav Links: Dashboard, Gallery, Services, Packages, Message, Payment */}

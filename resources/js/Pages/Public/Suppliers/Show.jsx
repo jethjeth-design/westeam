@@ -6,6 +6,7 @@ import SupplierAvailabilityChecker from '@/Components/SupplierAvailabilityChecke
 export default function SupplierShow({ supplier }) {
     const [activeTab, setActiveTab] = useState('overview');
     const [selectedPortfolio, setSelectedPortfolio] = useState(null);
+    const [selectedPackage, setSelectedPackage] = useState(null);
 
     const profile = supplier.profile;
     const services = supplier.services || [];
@@ -13,6 +14,41 @@ export default function SupplierShow({ supplier }) {
     const portfolios = supplier.portfolios || [];
     const reviews = supplier.reviews || [];
     const ratingStats = supplier.rating_stats || { average: 4.9, count: 0, distribution: {} };
+
+    const fallbackImage = 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80';
+
+    const resolveMediaUrl = (path) => {
+        if (!path) return fallbackImage;
+        if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
+            return path;
+        }
+        if (path.startsWith('storage/')) {
+            return `/${path}`;
+        }
+        return `/storage/${path}`;
+    };
+
+    const formatInclusions = (inclusions) => {
+        if (!inclusions) return '';
+        if (Array.isArray(inclusions)) {
+            return inclusions.filter(Boolean).join(', ');
+        }
+        if (typeof inclusions === 'string') {
+            const trimmed = inclusions.trim();
+            if (trimmed.startsWith('[')) {
+                try {
+                    const parsed = JSON.parse(trimmed);
+                    if (Array.isArray(parsed)) {
+                        return parsed.filter(Boolean).join(', ');
+                    }
+                } catch {
+                    // Treat as plain text if not valid JSON
+                }
+            }
+            return trimmed;
+        }
+        return String(inclusions);
+    };
 
     return (
         <PublicLayout title={`${profile.business_name} - Supplier Profile`}>
@@ -101,7 +137,7 @@ export default function SupplierShow({ supplier }) {
                     {/* Contact CTA */}
                     <div className="flex items-center gap-3 w-full md:w-auto">
                         <Link
-                            href={route('register')}
+                            href={route('customer.bookings.create', { supplier_id: supplier.id })}
                             className="flex-1 md:flex-none px-6 py-3 rounded-full bg-[#C99632] hover:bg-[#A87520] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-xs text-center"
                         >
                             Book or Inquire
@@ -154,13 +190,53 @@ export default function SupplierShow({ supplier }) {
                                         </button>
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        {packages.slice(0, 2).map((pkg) => (
-                                            <div key={pkg.id} className="bg-white p-5 rounded-2xl border border-[#EFE7D8] shadow-xs">
-                                                <h3 className="font-serif font-bold text-base text-[#24221E]">{pkg.name}</h3>
-                                                <p className="text-sm font-bold text-[#C99632] mt-1">₱{Number(pkg.price).toLocaleString()}</p>
-                                                <p className="text-xs text-[#77736C] mt-2 line-clamp-2">{pkg.description || pkg.inclusions}</p>
-                                            </div>
-                                        ))}
+                                        {packages.slice(0, 2).map((pkg) => {
+                                            const isTeam = Boolean(pkg.team_id && pkg.team);
+                                            return (
+                                                <div key={pkg.id} className="bg-white rounded-2xl border border-[#EFE7D8] shadow-xs overflow-hidden flex flex-col justify-between">
+                                                    <div className="relative h-36 w-full bg-[#EFE7D8] overflow-hidden">
+                                                        <img
+                                                            src={resolveMediaUrl(pkg.image_path)}
+                                                            alt={pkg.name}
+                                                            className="w-full h-full object-cover"
+                                                            onError={(e) => {
+                                                                e.target.onerror = null;
+                                                                e.target.src = fallbackImage;
+                                                            }}
+                                                        />
+                                                        <span className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white ${isTeam ? 'bg-purple-600/90' : 'bg-emerald-600/90'}`}>
+                                                            {isTeam ? 'Team Package' : 'Individual Package'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="p-5 flex-1 flex flex-col justify-between">
+                                                        <div>
+                                                            <h3 className="font-serif font-bold text-base text-[#24221E]">{pkg.name}</h3>
+                                                            <p className="text-sm font-bold text-[#C99632] mt-1">
+                                                                ₱{Number(pkg.price || 0).toLocaleString()}
+                                                            </p>
+                                                            <p className="text-xs text-[#77736C] mt-2 line-clamp-2">
+                                                                {pkg.description || formatInclusions(pkg.inclusions)}
+                                                            </p>
+                                                        </div>
+                                                        <div className="mt-4 pt-3 border-t border-[#EFE7D8] flex items-center gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setSelectedPackage(pkg)}
+                                                                className="flex-1 py-2 rounded-full border border-[#DCC9A8] bg-white hover:bg-[#EFE7D8] text-xs font-bold text-[#24221E] transition-colors cursor-pointer"
+                                                            >
+                                                                View Details
+                                                            </button>
+                                                            <Link
+                                                                href={route('customer.bookings.create', { package_id: pkg.id })}
+                                                                className="flex-1 text-center py-2 rounded-full bg-[#C99632] hover:bg-[#A87520] text-xs font-bold text-white transition-colors"
+                                                            >
+                                                                Book Now
+                                                            </Link>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             )}
@@ -211,34 +287,97 @@ export default function SupplierShow({ supplier }) {
                     <div className="mb-16">
                         {packages.length > 0 ? (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {packages.map((pkg) => (
-                                    <div key={pkg.id} className="bg-white rounded-2xl overflow-hidden border border-[#EFE7D8] shadow-xs flex flex-col justify-between">
-                                        <div className="p-6">
-                                            {pkg.event_category && (
-                                                <span className="px-3 py-1 rounded-full bg-[#EFE7D8] text-[#A87520] text-[10px] font-bold uppercase tracking-wider">
-                                                    {pkg.event_category.name}
-                                                </span>
-                                            )}
-                                            <h3 className="font-serif font-bold text-lg text-[#24221E] mt-3">{pkg.name}</h3>
-                                            <p className="text-xl font-bold text-[#C99632] mt-2">₱{Number(pkg.price).toLocaleString()}</p>
-                                            <p className="text-xs text-[#77736C] mt-3 leading-relaxed">{pkg.description}</p>
-                                            {pkg.inclusions && (
-                                                <div className="mt-4 pt-4 border-t border-[#EFE7D8]">
-                                                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#24221E] mb-2">Inclusions</h4>
-                                                    <p className="text-xs text-[#77736C] whitespace-pre-line">{pkg.inclusions}</p>
+                                {packages.map((pkg) => {
+                                    const isTeam = Boolean(pkg.team_id && pkg.team);
+                                    const coordinator = pkg.team?.coordinator || pkg.supplier;
+                                    const coordinatorProfile = coordinator?.supplier_profile || coordinator?.supplierProfile;
+                                    const coordinatorName = coordinatorProfile?.business_name || coordinator?.name || profile.business_name;
+                                    const inclusionsText = formatInclusions(pkg.inclusions);
+                                    const servicesIncluded = pkg.services || [];
+
+                                    return (
+                                        <div key={pkg.id} className="bg-white rounded-2xl overflow-hidden border border-[#EFE7D8] shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+                                            <div>
+                                                <div className="relative h-48 w-full overflow-hidden bg-[#EFE7D8]">
+                                                    <img
+                                                        src={resolveMediaUrl(pkg.image_path)}
+                                                        alt={pkg.name}
+                                                        className="w-full h-full object-cover"
+                                                        onError={(e) => {
+                                                            e.target.onerror = null;
+                                                            e.target.src = fallbackImage;
+                                                        }}
+                                                    />
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                                                    <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                                                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-white shadow-xs ${isTeam ? 'bg-purple-600/90' : 'bg-emerald-600/90'}`}>
+                                                            {isTeam ? '👥 Team Package' : '✓ Individual Package'}
+                                                        </span>
+                                                        {pkg.is_top_package && (
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 px-2.5 py-1 text-[10px] font-bold text-white shadow-xs">
+                                                                ⭐ Top Rated
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="absolute bottom-3 inset-x-4 flex items-end justify-between gap-2">
+                                                        <span className="rounded-lg bg-black/60 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-xs">
+                                                            {pkg.event_category?.name || 'All Events'}
+                                                        </span>
+                                                        <span className="text-lg font-black text-white drop-shadow-md">
+                                                            ₱{Number(pkg.price || 0).toLocaleString()}
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            )}
+
+                                                <div className="p-6">
+                                                    <h3 className="font-serif font-bold text-lg text-[#24221E]">{pkg.name}</h3>
+                                                    {isTeam && (
+                                                        <p className="text-[11px] font-semibold text-[#A87520] mt-1">
+                                                            {pkg.team.name} • Coordinated by {coordinatorName}
+                                                        </p>
+                                                    )}
+                                                    {pkg.description && (
+                                                        <p className="text-xs text-[#77736C] mt-2 leading-relaxed">{pkg.description}</p>
+                                                    )}
+                                                    {servicesIncluded.length > 0 && (
+                                                        <div className="mt-3 flex flex-wrap gap-1">
+                                                            {servicesIncluded.slice(0, 4).map((srvItem) => (
+                                                                <span
+                                                                    key={srvItem.id}
+                                                                    className="rounded-lg bg-[#EFE7D8]/80 px-2 py-0.5 text-[10px] font-semibold text-[#A87520]"
+                                                                >
+                                                                    {srvItem.name}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                    {inclusionsText && (
+                                                        <div className="mt-4 pt-4 border-t border-[#EFE7D8]">
+                                                            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#24221E] mb-1.5">Inclusions</h4>
+                                                            <p className="text-xs text-[#77736C] whitespace-pre-line line-clamp-3">{inclusionsText}</p>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="p-6 pt-0 flex items-center gap-2.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedPackage(pkg)}
+                                                    className="flex-1 text-center py-2.5 rounded-full border border-[#DCC9A8] bg-white hover:bg-[#EFE7D8] text-xs font-bold text-[#24221E] uppercase tracking-wider transition-colors cursor-pointer"
+                                                >
+                                                    View Details
+                                                </button>
+                                                <Link
+                                                    href={route('customer.bookings.create', { package_id: pkg.id })}
+                                                    className="flex-1 text-center py-2.5 rounded-full bg-[#C99632] hover:bg-[#A87520] text-xs font-bold text-white uppercase tracking-wider transition-colors shadow-xs"
+                                                >
+                                                    Book Now
+                                                </Link>
+                                            </div>
                                         </div>
-                                        <div className="p-6 pt-0">
-                                            <Link
-                                                href={route('packages.show', pkg.id)}
-                                                className="block w-full text-center py-2.5 rounded-full bg-[#EFE7D8] hover:bg-[#C99632] hover:text-white text-xs font-bold text-[#24221E] uppercase tracking-wider transition-colors"
-                                            >
-                                                View Package
-                                            </Link>
-                                        </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         ) : (
                             <div className="text-center py-16 bg-white rounded-3xl border border-[#EFE7D8]">
@@ -254,10 +393,44 @@ export default function SupplierShow({ supplier }) {
                         {services.length > 0 ? (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {services.map((srv) => (
-                                    <div key={srv.id} className="bg-white p-6 rounded-2xl border border-[#EFE7D8] shadow-xs">
-                                        <h3 className="font-serif font-bold text-base text-[#24221E]">{srv.name}</h3>
-                                        <p className="text-sm font-bold text-[#C99632] mt-1">₱{Number(srv.price).toLocaleString()}</p>
-                                        <p className="text-xs text-[#77736C] mt-2 leading-relaxed">{srv.description}</p>
+                                    <div key={srv.id} className="bg-white rounded-2xl overflow-hidden border border-[#EFE7D8] shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+                                        <div>
+                                            <div className="relative h-44 w-full overflow-hidden bg-[#EFE7D8]">
+                                                <img
+                                                    src={resolveMediaUrl(srv.image_path)}
+                                                    alt={srv.name}
+                                                    className="w-full h-full object-cover"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                        e.target.src = fallbackImage;
+                                                    }}
+                                                />
+                                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                                {(srv.category || srv.event_type) && (
+                                                    <span className="absolute top-3 left-3 rounded-full bg-[#24221E]/80 backdrop-blur-xs px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                                                        {srv.category || srv.event_type}
+                                                    </span>
+                                                )}
+                                                <span className="absolute bottom-3 right-3 text-lg font-black text-white drop-shadow-md">
+                                                    ₱{Number(srv.price || 0).toLocaleString()}
+                                                </span>
+                                            </div>
+                                            <div className="p-6">
+                                                <h3 className="font-serif font-bold text-base text-[#24221E]">{srv.name}</h3>
+                                                <p className="text-sm font-bold text-[#C99632] mt-1">₱{Number(srv.price || 0).toLocaleString()}</p>
+                                                {srv.description && (
+                                                    <p className="text-xs text-[#77736C] mt-2 leading-relaxed">{srv.description}</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div className="p-6 pt-0">
+                                            <Link
+                                                href={route('customer.bookings.create', { service_id: srv.id })}
+                                                className="block w-full text-center py-2.5 rounded-full bg-[#C99632] hover:bg-[#A87520] text-xs font-bold text-white uppercase tracking-wider transition-colors shadow-xs"
+                                            >
+                                                Book Now
+                                            </Link>
+                                        </div>
                                     </div>
                                 ))}
                             </div>
@@ -334,6 +507,109 @@ export default function SupplierShow({ supplier }) {
                     </div>
                 )}
             </div>
+
+            {/* Package Details Modal */}
+            {selectedPackage && (() => {
+                const modalIsTeam = Boolean(selectedPackage.team_id && selectedPackage.team);
+                const modalInclusions = formatInclusions(selectedPackage.inclusions);
+                const modalServices = selectedPackage.services || [];
+
+                return (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+                        <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto border border-[#EFE7D8] shadow-2xl">
+                            <div className="flex items-start justify-between pb-4 border-b border-[#EFE7D8]">
+                                <div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {selectedPackage.event_category && (
+                                            <span className="px-3 py-1 rounded-full bg-[#EFE7D8] text-[#A87520] text-[10px] font-bold uppercase tracking-wider">
+                                                {selectedPackage.event_category.name}
+                                            </span>
+                                        )}
+                                        <span className="px-3 py-1 rounded-full bg-[#F8F5EF] border border-[#DCC9A8] text-[#24221E] text-[10px] font-bold uppercase tracking-wider">
+                                            {modalIsTeam ? 'Team Package' : 'Individual Package'}
+                                        </span>
+                                    </div>
+                                    <h3 className="font-serif font-bold text-2xl text-[#24221E] mt-2">
+                                        {selectedPackage.name}
+                                    </h3>
+                                    {modalIsTeam && (
+                                        <p className="text-xs text-[#77736C] mt-1">
+                                            {selectedPackage.team.name}
+                                        </p>
+                                    )}
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedPackage(null)}
+                                    aria-label="Close package details"
+                                    className="p-2 text-[#77736C] hover:text-[#24221E] text-base font-bold cursor-pointer"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+
+                            <div className="mt-4 rounded-2xl overflow-hidden h-56 w-full bg-[#EFE7D8]">
+                                <img
+                                    src={resolveMediaUrl(selectedPackage.image_path)}
+                                    alt={selectedPackage.name}
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = fallbackImage;
+                                    }}
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-between mt-5 py-3.5 px-5 rounded-2xl bg-[#F8F5EF] border border-[#EFE7D8]">
+                                <div>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#77736C]">Package Rate</span>
+                                    <p className="font-serif font-bold text-2xl text-[#C99632]">
+                                        ₱{Number(selectedPackage.price || 0).toLocaleString()}
+                                    </p>
+                                </div>
+                                <Link
+                                    href={route('customer.bookings.create', { package_id: selectedPackage.id })}
+                                    className="px-6 py-2.5 rounded-full bg-[#C99632] hover:bg-[#A87520] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-xs"
+                                >
+                                    Book Now
+                                </Link>
+                            </div>
+
+                            <div className="mt-5 space-y-4 text-xs text-[#77736C]">
+                                {selectedPackage.description && (
+                                    <div>
+                                        <h4 className="font-serif font-bold text-sm text-[#24221E] mb-1">Description</h4>
+                                        <p className="leading-relaxed whitespace-pre-line">{selectedPackage.description}</p>
+                                    </div>
+                                )}
+                                {modalServices.length > 0 && (
+                                    <div>
+                                        <h4 className="font-serif font-bold text-sm text-[#24221E] mb-2">Included Services</h4>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {modalServices.map((srvItem) => (
+                                                <span
+                                                    key={srvItem.id}
+                                                    className="rounded-lg bg-[#EFE7D8]/80 px-2.5 py-1 text-[11px] font-semibold text-[#A87520]"
+                                                >
+                                                    {srvItem.name}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                                {modalInclusions && (
+                                    <div>
+                                        <h4 className="font-serif font-bold text-sm text-[#24221E] mb-1">Inclusions</h4>
+                                        <div className="p-4 rounded-2xl bg-[#F8F5EF] border border-[#EFE7D8] whitespace-pre-line leading-relaxed text-[#24221E]">
+                                            {modalInclusions}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                );
+            })()}
 
             {/* Portfolio Viewer Modal */}
             {selectedPortfolio && (

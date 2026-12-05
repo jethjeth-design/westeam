@@ -5,13 +5,23 @@ import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 
-export default function Register() {
+export default function Register({ bookingPackage = null, bookingItem = null }) {
     const { errors: pageErrors } = usePage().props;
+    const pendingBooking = bookingItem || bookingPackage;
+    const pendingParams = pendingBooking
+        ? pendingBooking.type === 'service'
+            ? { service_id: pendingBooking.id }
+            : pendingBooking.type === 'supplier'
+                ? { supplier_id: pendingBooking.id }
+                : { package_id: pendingBooking.id }
+        : {};
+
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
         password: '',
         password_confirmation: '',
+        ...pendingParams,
     });
 
     const emailError = errors.email || pageErrors?.email;
@@ -30,17 +40,19 @@ export default function Register() {
             <Head title="Customer Registration - Event & Wedding" />
 
             {/* Role Switcher Tabs */}
-            <div className="mb-6 flex rounded-2xl bg-[#F4EDDA]/50 p-1 border border-[#E9DBB5]/60">
-                <span className="flex-1 rounded-xl bg-white py-2 text-center text-xs font-semibold text-[#24221E] shadow-sm">
-                    Customer Account
-                </span>
-                <Link
-                    href={route('supplier.register')}
-                    className="flex-1 rounded-xl py-2 text-center text-xs font-medium text-[#77736C] transition-colors hover:text-[#24221E]"
-                >
-                    Supplier Account
-                </Link>
-            </div>
+            {!pendingBooking && (
+                <div className="mb-6 flex rounded-2xl bg-[#F4EDDA]/50 p-1 border border-[#E9DBB5]/60">
+                    <span className="flex-1 rounded-xl bg-white py-2 text-center text-xs font-semibold text-[#24221E] shadow-sm">
+                        Customer Account
+                    </span>
+                    <Link
+                        href={route('supplier.register')}
+                        className="flex-1 rounded-xl py-2 text-center text-xs font-medium text-[#77736C] transition-colors hover:text-[#24221E]"
+                    >
+                        Supplier Account
+                    </Link>
+                </div>
+            )}
 
             {/* Header */}
             <div className="text-center">
@@ -52,6 +64,13 @@ export default function Register() {
                 </p>
             </div>
 
+            {pendingBooking && (
+                <div className="mt-4 rounded-xl border border-[#DCC9A8] bg-[#F8F5EF] p-3 text-center text-xs text-[#24221E]">
+                    Create a customer account to continue booking{' '}
+                    <span className="font-bold text-[#A87520]">{pendingBooking.name}</span>.
+                </div>
+            )}
+
             {(generalError || (pageErrors?.email && !errors.email)) && (
                 <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-center text-sm text-red-600">
                     {generalError || pageErrors?.email}
@@ -61,7 +80,7 @@ export default function Register() {
             {/* Google Authentication */}
             <div className="mt-8">
                 <GoogleButton
-                    href={route('auth.google', { role: 'customer' })}
+                    href={route('auth.google', { role: 'customer', ...pendingParams })}
                     text="Continue with Google"
                 />
 
@@ -171,7 +190,7 @@ export default function Register() {
             <div className="mt-8 border-t border-[#EFECE9] pt-6 text-center text-xs text-[#77736C]">
                 <span>Already have an account? </span>
                 <Link
-                    href={route('login')}
+                    href={route('login', pendingParams)}
                     className="font-medium text-[#C58B38] transition-colors hover:text-[#A87520] hover:underline"
                 >
                     Sign in here

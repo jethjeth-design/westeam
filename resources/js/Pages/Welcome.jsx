@@ -11,8 +11,6 @@ export default function Welcome({
     eventCategories = [],
     featuredSuppliers = [],
     topPackages = [],
-    services = [],
-    galleryItems = [],
     highlights = [],
 }) {
     // Curated Fallbacks for Event Category imagery
@@ -195,11 +193,13 @@ export default function Welcome({
             />
 
             {/* ========================================================================= */}
-            {/* 5. TOP 3 PACKAGES SPOTLIGHT (Shared Reusable Component)                   */}
+            {/* 5. TOP PACKAGES SECTION (Shared Reusable Component)                       */}
             {/* ========================================================================= */}
             <TopPackagesSection
                 topPackages={topPackages}
-                isActive={true}
+                isActive={sections.top_packages?.is_active !== false}
+                title={sections.top_packages?.title || 'Top Packages of the Season'}
+                subtitle={sections.top_packages?.subtitle || 'Handpicked from our highest-rated suppliers — the packages customers love most.'}
                 isCustomer={false}
             />
 

@@ -8,8 +8,10 @@ use App\Models\HomepageSection;
 use App\Models\HomepageSetting;
 use App\Models\Package;
 use App\Models\Service;
+use App\Models\SupplierCategory;
 use App\Models\SupplierPortfolio;
 use App\Models\SupplierProfile;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -151,6 +153,7 @@ class HomepageContentService
             })
             ->with([
                 'supplier.supplierProfile',
+                'team.coordinator.supplierProfile',
                 'eventCategory',
                 'reviews' => function ($q) {
                     $q->where('status', 'approved');
@@ -162,11 +165,20 @@ class HomepageContentService
                 $reviewsCount = $reviews->count();
                 $avgRating = $reviewsCount > 0 ? round((float) $reviews->avg('rating'), 1) : 5.0;
 
-                $supplier = $pkg->supplier;
+                $isTeam = ! empty($pkg->team_id) && $pkg->team !== null;
+                $supplier = $pkg->supplier ?: $pkg->team?->coordinator;
                 $supplierProfile = $supplier?->supplierProfile;
-                $supplierName = $supplierProfile?->business_name ?: ($supplier?->name ?? 'Verified Supplier');
+                $coordinatorName = $supplierProfile?->business_name ?: ($supplier?->name ?? 'Verified Supplier');
+                $supplierName = $isTeam
+                    ? "{$pkg->team->name} ({$coordinatorName})"
+                    : $coordinatorName;
 
                 $pkgImage = $pkg->image_path ?: $this->fallbackCovers[$index % count($this->fallbackCovers)];
+                if ($pkgImage && ! Str::startsWith($pkgImage, ['http://', 'https://', '/'])) {
+                    $pkgImage = Str::startsWith($pkgImage, 'storage/')
+                        ? '/'.$pkgImage
+                        : '/storage/'.ltrim($pkgImage, '/');
+                }
 
                 return [
                     'id' => $pkg->id,
@@ -174,7 +186,7 @@ class HomepageContentService
                     'price' => (float) $pkg->price,
                     'image_path' => $pkgImage,
                     'supplier_name' => $supplierName,
-                    'supplier_id' => $pkg->supplier_id,
+                    'supplier_id' => $pkg->supplier_id ?: $pkg->team?->coordinator_id,
                     'supplier_avatar' => $supplierProfile?->profile_picture_url,
                     'event_category_id' => $pkg->event_category_id,
                     'event_category' => $pkg->eventCategory?->name ?? 'Featured Package',
@@ -183,6 +195,7 @@ class HomepageContentService
                     'description' => $pkg->description,
                     'inclusions' => is_array($pkg->inclusions) ? $pkg->inclusions : (is_string($pkg->inclusions) ? json_decode($pkg->inclusions, true) ?? [$pkg->inclusions] : []),
                     'is_top_package' => (bool) $pkg->is_top_package,
+                    'is_team' => $isTeam,
                 ];
             })
             ->sortByDesc(fn ($p) => [$p['rating'], $p['reviews_count']])
@@ -310,6 +323,376 @@ class HomepageContentService
                 'icon' => 'gift',
                 'title' => 'Best Packages',
                 'subtitle' => 'For Every Occasion',
+            ],
+        ];
+    }
+
+    /**
+     * Build paginated gallery data and filter pills shared across public and customer gallery pages.
+     *
+     * @return array{portfolios: LengthAwarePaginator, pills: Collection<int, string>, filters: array{search: string, category: string}}
+     */
+    public function getGalleryBrowseData(string $search = '', string $category = 'all'): array
+    {
+        $search = trim($search);
+
+        $query = SupplierPortfolio::query()
+            ->where('is_published', true)
+            ->whereHas('supplier.supplierProfile', function ($sq) {
+                $sq->where('status', 'approved');
+            })
+            ->with([
+                'supplier.supplierProfile',
+                'eventCategory',
+                'images',
+                'coverImage',
+            ]);
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', '%'.$search.'%')
+                    ->orWhere('description', 'like', '%'.$search.'%')
+                    ->orWhere('location', 'like', '%'.$search.'%')
+                    ->orWhereHas('supplier.supplierProfile', function ($sq) use ($search) {
+                        $sq->where('business_name', 'like', '%'.$search.'%');
+                    });
+            });
+        }
+
+        if ($category !== 'all' && ! empty($category)) {
+            $query->where(function ($q) use ($category) {
+                $q->whereHas('eventCategory', function ($eq) use ($category) {
+                    $eq->where('name', 'like', '%'.$category.'%');
+                })
+                    ->orWhereHas('supplier.supplierProfile.categories', function ($cq) use ($category) {
+                        $cq->where('name', 'like', '%'.$category.'%');
+                    });
+            });
+        }
+
+        $portfolios = $query->latest()
+            ->paginate(9)
+            ->withQueryString();
+
+        $stockPhotos = [
+            'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1566737236500-c8ac43014a67?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1000&q=80',
+        ];
+
+        $portfolios->getCollection()->transform(function ($item, $idx) use ($stockPhotos) {
+            $supplierProfile = $item->supplier?->supplierProfile;
+            $coverUrl = $item->cover_image_url;
+
+            if (! $coverUrl) {
+                $coverUrl = $stockPhotos[$idx % count($stockPhotos)];
+            }
+
+            $allImages = $item->images->map(function ($img) {
+                return [
+                    'id' => $img->id,
+                    'image_url' => $img->image_url,
+                    'caption' => $img->caption,
+                ];
+            })->all();
+
+            if (empty($allImages)) {
+                $allImages = [
+                    ['id' => 1, 'image_url' => $coverUrl, 'caption' => $item->title],
+                ];
+            }
+
+            return [
+                'id' => $item->id,
+                'title' => $item->title,
+                'description' => $item->description,
+                'event_date' => $item->event_date?->format('M d, Y'),
+                'location' => $item->location ?: 'Metro Manila',
+                'video_url' => $item->video_url,
+                'cover_image_url' => $coverUrl,
+                'images_count' => count($allImages),
+                'images' => $allImages,
+                'supplier' => [
+                    'id' => $item->supplier_id,
+                    'business_name' => $supplierProfile?->business_name ?? 'Featured Studio',
+                    'profile_picture_url' => $supplierProfile?->profile_picture_url ?: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+                    'address' => $supplierProfile?->address,
+                ],
+                'event_category' => $item->eventCategory ? [
+                    'id' => $item->eventCategory->id,
+                    'name' => $item->eventCategory->name,
+                ] : [
+                    'id' => 1,
+                    'name' => 'Wedding',
+                ],
+            ];
+        });
+
+        $eventCategories = EventCategory::where('is_active', true)->pluck('name')->all();
+        $supplierCategories = SupplierCategory::where('is_active', true)->pluck('name')->all();
+        $pills = collect(['All'])
+            ->merge($eventCategories)
+            ->merge($supplierCategories)
+            ->unique()
+            ->values();
+
+        return [
+            'portfolios' => $portfolios,
+            'pills' => $pills,
+            'filters' => [
+                'search' => $search,
+                'category' => $category,
+            ],
+        ];
+    }
+
+    /**
+     * Build formatted event categories showcase shared across public and customer views.
+     *
+     * @return array{categories: Collection<int, array<string, mixed>>, allCategories: Collection<int, array<string, mixed>>}
+     */
+    public function getEventCategoriesShowcase(): array
+    {
+        $categories = EventCategory::query()
+            ->withCount([
+                'packages' => function ($q) {
+                    $q->where('is_active', true);
+                },
+                'portfolios' => function ($q) {
+                    $q->where('is_published', true);
+                },
+            ])
+            ->orderBy('id')
+            ->get();
+
+        $categoryDetails = [
+            'wedding' => [
+                'tagline' => 'Celebrate your love',
+                'image' => 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
+            ],
+            'birthday' => [
+                'tagline' => 'Make it memorable',
+                'image' => 'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80',
+            ],
+            'debut' => [
+                'tagline' => 'A milestone to remember',
+                'image' => 'https://images.unsplash.com/photo-1566737236500-c8ac43014a67?auto=format&fit=crop&w=800&q=80',
+            ],
+            'funeral' => [
+                'tagline' => 'Honoring their legacy',
+                'image' => 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=800&q=80',
+            ],
+            'corporate' => [
+                'tagline' => 'Build stronger connections',
+                'image' => 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80',
+            ],
+            'anniversary' => [
+                'tagline' => 'Cherish the moments',
+                'image' => 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=800&q=80',
+            ],
+            'other' => [
+                'tagline' => 'Any special occasion',
+                'image' => 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=80',
+            ],
+        ];
+
+        $formattedCategories = $categories->map(function ($cat) use ($categoryDetails) {
+            $nameLower = strtolower($cat->name);
+            $matchedKey = 'other';
+
+            if (str_contains($nameLower, 'wed')) {
+                $matchedKey = 'wedding';
+            } elseif (str_contains($nameLower, 'birth')) {
+                $matchedKey = 'birthday';
+            } elseif (str_contains($nameLower, 'debut')) {
+                $matchedKey = 'debut';
+            } elseif (str_contains($nameLower, 'funeral') || str_contains($nameLower, 'memorial')) {
+                $matchedKey = 'funeral';
+            } elseif (str_contains($nameLower, 'corp') || str_contains($nameLower, 'conference')) {
+                $matchedKey = 'corporate';
+            } elseif (str_contains($nameLower, 'anniv')) {
+                $matchedKey = 'anniversary';
+            }
+
+            return [
+                'id' => $cat->id,
+                'name' => $cat->name,
+                'description' => $cat->description ?: $categoryDetails[$matchedKey]['tagline'],
+                'tagline' => $categoryDetails[$matchedKey]['tagline'],
+                'image_url' => $cat->image_url ?: $categoryDetails[$matchedKey]['image'],
+                'packages_count' => $cat->packages_count,
+                'portfolios_count' => $cat->portfolios_count,
+            ];
+        });
+
+        $uniqueCategories = $formattedCategories->unique(function ($item) {
+            $n = strtolower($item['name']);
+            if (str_contains($n, 'wed')) {
+                return 'wedding';
+            }
+            if (str_contains($n, 'birth')) {
+                return 'birthday';
+            }
+            if (str_contains($n, 'debut')) {
+                return 'debut';
+            }
+            if (str_contains($n, 'funeral')) {
+                return 'funeral';
+            }
+            if (str_contains($n, 'corp')) {
+                return 'corporate';
+            }
+            if (str_contains($n, 'anniv')) {
+                return 'anniversary';
+            }
+
+            return $n;
+        })->values();
+
+        return [
+            'categories' => $uniqueCategories,
+            'allCategories' => $formattedCategories,
+        ];
+    }
+
+    /**
+     * Build paginated packages list and filter options for the public homepage packages section.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function getBrowsePackages(array $filters = [], int $perPage = 9): array
+    {
+        $search = trim((string) ($filters['search'] ?? ''));
+        $category = (string) ($filters['category'] ?? 'all');
+        $categories = is_array($filters['categories'] ?? null) ? array_filter($filters['categories']) : [];
+        $packageType = (string) ($filters['package_type'] ?? 'all');
+        $supplierId = (string) ($filters['supplier_id'] ?? 'all');
+        $priceRange = (string) ($filters['price_range'] ?? 'all');
+        $sort = (string) ($filters['sort'] ?? 'featured');
+
+        $query = Package::query()
+            ->where('is_active', true)
+            ->where(function ($q) {
+                $q->whereHas('supplier.supplierProfile', function ($sq) {
+                    $sq->where('status', 'approved');
+                })->orWhereHas('team.coordinator.supplierProfile', function ($tq) {
+                    $tq->where('status', 'approved');
+                });
+            })
+            ->with([
+                'supplier.supplierProfile.categories',
+                'team.coordinator.supplierProfile',
+                'team.acceptedMembers.supplier.supplierProfile',
+                'eventCategory',
+                'services',
+                'reviews' => function ($q) {
+                    $q->where('status', 'approved');
+                },
+            ]);
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('description', 'like', '%'.$search.'%')
+                    ->orWhere('inclusions', 'like', '%'.$search.'%')
+                    ->orWhereHas('supplier.supplierProfile', function ($sq) use ($search) {
+                        $sq->where('business_name', 'like', '%'.$search.'%');
+                    })
+                    ->orWhereHas('team', function ($tq) use ($search) {
+                        $tq->where('name', 'like', '%'.$search.'%');
+                    })
+                    ->orWhereHas('services', function ($svq) use ($search) {
+                        $svq->where('name', 'like', '%'.$search.'%');
+                    });
+            });
+        }
+
+        if ($category !== 'all' && $category !== '') {
+            if (is_numeric($category)) {
+                $query->where('event_category_id', $category);
+            } else {
+                $query->whereHas('eventCategory', function ($cq) use ($category) {
+                    $cq->where('name', 'like', '%'.$category.'%');
+                });
+            }
+        }
+
+        if (! empty($categories)) {
+            $query->whereIn('event_category_id', $categories);
+        }
+
+        if ($packageType === 'team') {
+            $query->whereNotNull('team_id');
+        } elseif ($packageType === 'individual') {
+            $query->whereNull('team_id');
+        } elseif ($packageType === 'curated') {
+            $query->where(function ($q) {
+                $q->where('is_top_package', true)
+                    ->orWhere('is_featured', true);
+            });
+        }
+
+        if ($supplierId !== 'all' && $supplierId !== '') {
+            $query->where(function ($q) use ($supplierId) {
+                $q->where('supplier_id', $supplierId)
+                    ->orWhereHas('team', function ($tq) use ($supplierId) {
+                        $tq->where('coordinator_id', $supplierId)
+                            ->orWhereHas('acceptedMembers', function ($mq) use ($supplierId) {
+                                $mq->where('supplier_id', $supplierId);
+                            });
+                    });
+            });
+        }
+
+        if ($priceRange !== 'all' && $priceRange !== '') {
+            match ($priceRange) {
+                'under_20k' => $query->where('price', '<', 20000),
+                '20k_50k' => $query->whereBetween('price', [20000, 50000]),
+                '50k_100k' => $query->whereBetween('price', [50000, 100000]),
+                'over_100k' => $query->where('price', '>', 100000),
+                default => null,
+            };
+        }
+
+        match ($sort) {
+            'price_asc' => $query->orderBy('price', 'asc'),
+            'price_desc' => $query->orderBy('price', 'desc'),
+            'newest' => $query->latest(),
+            default => $query->orderByDesc('is_top_package')
+                ->orderByDesc('is_featured')
+                ->latest(),
+        };
+
+        $packages = $query->paginate($perPage)->withQueryString();
+
+        $packageCategories = EventCategory::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $approvedSuppliers = SupplierProfile::query()
+            ->where('status', 'approved')
+            ->orderBy('business_name')
+            ->get(['user_id', 'business_name']);
+
+        return [
+            'packages' => $packages,
+            'packageCategories' => $packageCategories,
+            'approvedSuppliers' => $approvedSuppliers,
+            'packageFilters' => [
+                'search' => $search,
+                'category' => $category,
+                'package_type' => $packageType,
+                'supplier_id' => $supplierId,
+                'price_range' => $priceRange,
+                'sort' => $sort,
             ],
         ];
     }

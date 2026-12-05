@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\EventCategory;
+use App\Models\Package;
 use App\Models\SupplierCategory;
 use App\Models\SupplierProfile;
 use App\Models\User;
@@ -171,10 +172,25 @@ class SupplierController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Active packages
-        $packages = $supplier->packages()
+        // Active individual packages and applicable team packages
+        $packages = Package::query()
             ->where('is_active', true)
-            ->with(['services', 'eventCategory'])
+            ->where(function ($q) use ($supplier) {
+                $q->where('supplier_id', $supplier->id)
+                    ->orWhereHas('team', function ($tq) use ($supplier) {
+                        $tq->where('coordinator_id', $supplier->id)
+                            ->orWhereHas('acceptedMembers', function ($mq) use ($supplier) {
+                                $mq->where('supplier_id', $supplier->id);
+                            });
+                    });
+            })
+            ->with([
+                'services',
+                'eventCategory',
+                'supplier.supplierProfile',
+                'team.coordinator.supplierProfile',
+                'team.acceptedMembers.supplier.supplierProfile',
+            ])
             ->orderBy('price')
             ->get();
 

@@ -4,12 +4,29 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Services\HomepageContentService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class EventController extends Controller
 {
+    public function __construct(
+        protected HomepageContentService $homepageService
+    ) {}
+
+    /**
+     * Display the customer's event categories showcase inside the customer portal.
+     */
+    public function categories(): Response
+    {
+        return Inertia::render(
+            'Customer/Events/Categories',
+            $this->homepageService->getEventCategoriesShowcase()
+        );
+    }
+
     public function index(Request $request)
     {
         $customer = $request->user();

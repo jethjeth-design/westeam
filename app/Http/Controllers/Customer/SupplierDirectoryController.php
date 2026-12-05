@@ -88,20 +88,35 @@ class SupplierDirectoryController extends Controller
         | Category Filter
         |--------------------------------------------------------------------------
         |
-        | Filter by supplier category via the pivot table.
+        | Filter by supplier category ID, or by supplier/event category name
+        | when navigated from footer or homepage category links.
         |
         */
 
         if ($category !== 'all' && $category !== '') {
-            $query->whereHas(
-                'categories',
-                function ($q) use ($category) {
-                    $q->where(
-                        'supplier_categories.id',
-                        $category
-                    );
-                }
-            );
+            if (is_numeric($category)) {
+                $query->whereHas(
+                    'categories',
+                    function ($q) use ($category) {
+                        $q->where(
+                            'supplier_categories.id',
+                            $category
+                        );
+                    }
+                );
+            } else {
+                $query->where(function ($q) use ($category) {
+                    $q->whereHas('categories', function ($cq) use ($category) {
+                        $cq->where('supplier_categories.name', 'like', '%'.$category.'%');
+                    })
+                        ->orWhereHas('user.packages.eventCategory', function ($ecq) use ($category) {
+                            $ecq->where('event_categories.name', 'like', '%'.$category.'%');
+                        })
+                        ->orWhereHas('user.portfolios.eventCategory', function ($ecq) use ($category) {
+                            $ecq->where('event_categories.name', 'like', '%'.$category.'%');
+                        });
+                });
+            }
         }
 
         /*

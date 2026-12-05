@@ -1,6 +1,30 @@
 import { Link } from '@inertiajs/react';
 
-export default function PublicFooter() {
+export default function PublicFooter({ isCustomer = false }) {
+    const exploreLinks = isCustomer
+        ? [
+              { label: 'Home', href: route('customer.dashboard') },
+              { label: 'Our Trusted Suppliers', href: route('customer.suppliers.index') },
+              { label: 'Event Categories', href: route('customer.event-categories.index') },
+              { label: 'Packages & Services', href: route('customer.packages.index') },
+              { label: 'Inspiration Gallery', href: route('customer.gallery.index') },
+          ]
+        : [
+              { label: 'Home', href: '/' },
+              { label: 'Our Trusted Suppliers', href: '/suppliers' },
+              { label: 'Event Categories', href: '/events' },
+              { label: 'Packages & Services', href: '/packages' },
+              { label: 'Inspiration Gallery', href: '/gallery' },
+          ];
+
+    const categoryItems = [
+        { label: 'Weddings', category: 'Wedding' },
+        { label: 'Birthdays & Milestones', category: 'Birthday' },
+        { label: 'Debuts', category: 'Debut' },
+        { label: 'Corporate Events & Galas', category: 'Corporate' },
+        { label: 'Anniversaries', category: 'Anniversary' },
+    ];
+
     return (
         <footer className="bg-[#24221E] text-white border-t border-[#DCC9A8]/20 pt-16 pb-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -47,31 +71,13 @@ export default function PublicFooter() {
                             Explore
                         </h4>
                         <ul className="space-y-2.5 text-xs text-[#DFDAD4]">
-                            <li>
-                                <Link href="/" className="hover:text-[#C99632] transition-colors">
-                                    Home
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/suppliers" className="hover:text-[#C99632] transition-colors">
-                                    Our Trusted Suppliers
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/events" className="hover:text-[#C99632] transition-colors">
-                                    Event Categories
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/packages" className="hover:text-[#C99632] transition-colors">
-                                    Packages & Services
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/gallery" className="hover:text-[#C99632] transition-colors">
-                                    Inspiration Gallery
-                                </Link>
-                            </li>
+                            {exploreLinks.map((item) => (
+                                <li key={item.label}>
+                                    <Link href={item.href} className="hover:text-[#C99632] transition-colors">
+                                        {item.label}
+                                    </Link>
+                                </li>
+                            ))}
                         </ul>
                     </div>
 
@@ -81,47 +87,38 @@ export default function PublicFooter() {
                             Event Categories
                         </h4>
                         <ul className="space-y-2.5 text-xs text-[#DFDAD4]">
-                            <li>
-                                <Link href="/suppliers?category=Wedding" className="hover:text-[#C99632] transition-colors">
-                                    Weddings
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/suppliers?category=Birthday" className="hover:text-[#C99632] transition-colors">
-                                    Birthdays & Milestones
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/suppliers?category=Debut" className="hover:text-[#C99632] transition-colors">
-                                    Debuts
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/suppliers?category=Corporate" className="hover:text-[#C99632] transition-colors">
-                                    Corporate Events & Galas
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/suppliers?category=Anniversary" className="hover:text-[#C99632] transition-colors">
-                                    Anniversaries
-                                </Link>
-                            </li>
+                            {categoryItems.map((item) => (
+                                <li key={item.category}>
+                                    <Link
+                                        href={
+                                            isCustomer
+                                                ? route('customer.suppliers.index', { category: item.category })
+                                                : `/suppliers?category=${item.category}`
+                                        }
+                                        className="hover:text-[#C99632] transition-colors"
+                                    >
+                                        {item.label}
+                                    </Link>
+                                </li>
+                            ))}
                         </ul>
                     </div>
 
-                    {/* Contact & Supplier Partnership */}
+                    {/* Contact & Partnership / Customer Action */}
                     <div>
                         <h4 className="font-serif text-sm font-bold text-[#EFE7D8] uppercase tracking-wider mb-4">
-                            For Suppliers
+                            {isCustomer ? 'Plan Your Event' : 'For Suppliers'}
                         </h4>
                         <p className="text-xs text-[#DFDAD4] leading-relaxed mb-4">
-                            Are you a passionate event professional, caterer, or photographer? Join our curated supplier network.
+                            {isCustomer
+                                ? 'Ready to bring your celebration to life? Connect with verified suppliers or start your booking today.'
+                                : 'Are you a passionate event professional, caterer, or photographer? Join our curated supplier network.'}
                         </p>
                         <Link
-                            href={route('supplier.register')}
+                            href={isCustomer ? route('customer.bookings.create') : route('supplier.register')}
                             className="inline-block px-5 py-2.5 rounded-full border border-[#C99632] text-[#C99632] hover:bg-[#C99632] hover:text-white text-xs font-bold tracking-wider uppercase transition-all duration-200"
                         >
-                            Become a Partner
+                            {isCustomer ? 'Book an Event' : 'Become a Partner'}
                         </Link>
                     </div>
                 </div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\BookingIntentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,14 +14,22 @@ use Inertia\Response;
 
 class AuthenticatedSessionController extends Controller
 {
+    public function __construct(
+        protected BookingIntentService $bookingIntentService
+    ) {}
+
     /**
      * Display the login view.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $bookingItem = $this->bookingIntentService->resolvePendingBookingItem($request);
+
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
+            'bookingItem' => $bookingItem,
+            'bookingPackage' => ($bookingItem && $bookingItem['type'] === 'package') ? $bookingItem : null,
         ]);
     }
 
@@ -35,13 +44,8 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
 
-        // If the authenticated user is not a customer, discard any customer-specific intended URL
-        if ($user && $user->role !== 'customer') {
-            $intended = session('url.intended');
-            if ($intended && str_contains($intended, '/customer/')) {
-                $request->session()->forget('url.intended');
-            }
-        }
+        $this->bookingIntentService->resolvePendingBookingItem($request);
+        $this->bookingIntentService->forgetCustomerIntendedForNonCustomer($request, $user?->role);
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\AvailabilityController as ApiAvailabilityController;
 use App\Http\Controllers\Customer\BookingController as CustomerBookingController;
 use App\Http\Controllers\Customer\EventController as CustomerEventController;
+use App\Http\Controllers\Customer\GalleryController as CustomerGalleryController;
 use App\Http\Controllers\Customer\PackageController as CustomerPackageController;
 use App\Http\Controllers\Customer\PaymentController as CustomerPaymentController;
 use App\Http\Controllers\Customer\PortfolioController as CustomerPortfolioController;
@@ -171,6 +172,12 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     // Customer Events
     Route::get('/customer/events', [CustomerEventController::class, 'index'])
         ->name('customer.events.index');
+    Route::get('/customer/event-categories', [CustomerEventController::class, 'categories'])
+        ->name('customer.event-categories.index');
+
+    // Customer Inspiration Gallery
+    Route::get('/customer/gallery', [CustomerGalleryController::class, 'index'])
+        ->name('customer.gallery.index');
 
     // Supplier Directory
     Route::get('/customer/suppliers', [SupplierDirectoryController::class, 'index'])
