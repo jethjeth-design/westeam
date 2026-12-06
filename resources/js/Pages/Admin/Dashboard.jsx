@@ -23,7 +23,7 @@ export default function Dashboard({ stats = {}, recentBookings = [], bookingsByS
 
     const statCards = [
         { label: 'Total Customers', value: stats.totalCustomers ?? 0, icon: '👥', color: 'text-champagnegold', bg: 'bg-champagne', href: route('admin.customers.index') },
-        { label: 'Total Suppliers', value: stats.totalSuppliers ?? 0, icon: '🏢', color: 'text-darkgold', bg: 'bg-violet-50', href: route('admin.suppliers.index') },
+        { label: 'Total Event Partners', value: stats.totalSuppliers ?? 0, icon: '🏢', color: 'text-darkgold', bg: 'bg-violet-50', href: route('admin.suppliers.index') },
         { label: 'Total Bookings', value: stats.totalBookings ?? 0, icon: '📅', color: 'text-blue-600', bg: 'bg-blue-50', href: route('admin.bookings.index') },
         { label: 'Total Revenue', value: fmt(stats.totalRevenue ?? 0), icon: '💰', color: 'text-emerald-600', bg: 'bg-emerald-50' },
     ];
@@ -46,7 +46,7 @@ export default function Dashboard({ stats = {}, recentBookings = [], bookingsByS
                             System Dashboard
                         </h1>
                         <p className="mt-1 text-sm text-warmgray">
-                            Monitor bookings, suppliers, customers and platform metrics in real-time.
+                            Monitor bookings, event partners, customers and platform metrics in real-time.
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -56,7 +56,7 @@ export default function Dashboard({ stats = {}, recentBookings = [], bookingsByS
                                 href={route('admin.suppliers.index')}
                                 className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-600 active:scale-95"
                             >
-                                ⏳ {stats.pendingSuppliers} Pending Suppliers
+                                ⏳ {stats.pendingSuppliers} Pending Event Partners
                             </Link>
                         )}
                         <Link
@@ -184,7 +184,7 @@ export default function Dashboard({ stats = {}, recentBookings = [], bookingsByS
                         { label: 'Manage Users', href: route('admin.users.index'), icon: '👥' },
                         { label: 'Manage Customers', href: route('admin.customers.index'), icon: '👤' },
                         { label: 'Manage Packages', href: route('admin.packages.index'), icon: '📦' },
-                        { label: 'Review Suppliers', href: route('admin.suppliers.index'), icon: '🏢' },
+                        { label: 'Review Event Partners', href: route('admin.suppliers.index'), icon: '🏢' },
                     ].map((link) => (
                         <Link
                             key={link.label}

@@ -110,10 +110,10 @@ class GoogleAuthController extends Controller
         if ($user) {
             // Prevent changing existing role when registering with a conflicting intent
             if ($intendedRole !== null && $user->role !== $intendedRole) {
-                $roleName = ucfirst($user->role);
+                $roleLabel = $user->role === 'supplier' ? 'an Event Partner' : 'a '.ucfirst($user->role);
 
                 return redirect()->route('login')->withErrors([
-                    'email' => "An account with this email already exists as a {$roleName} account. Please sign in with your credentials or existing login.",
+                    'email' => "An account with this email already exists as {$roleLabel} account. Please sign in with your credentials or existing login.",
                 ]);
             }
 

@@ -66,11 +66,11 @@ export default function Welcome({
     };
 
     return (
-        <PublicLayout title="Home - Event & Wedding Supplier Management">
+        <PublicLayout title="Home - Event & Wedding Partner Management">
             <Head>
                 <meta
                     name="description"
-                    content="Discover and book premier wedding and event suppliers, photographers, caterers, stylists, and top curated packages."
+                    content="Discover and book premier wedding and event partners, photographers, caterers, stylists, and top curated packages."
                 />
             </Head>
 
@@ -90,7 +90,7 @@ export default function Welcome({
                 <section className="relative z-20 -mt-8 sm:-mt-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                         {(highlights && highlights.length > 0 ? highlights : [
-                            { icon: 'shield-check', title: 'Trusted Suppliers', subtitle: 'Verified & Professional' },
+                            { icon: 'shield-check', title: 'Trusted Event Partners', subtitle: 'Verified & Professional' },
                             { icon: 'sparkles', title: 'Quality Services', subtitle: 'Premium Experience' },
                             { icon: 'calendar-check', title: 'Easy Booking', subtitle: 'Simple & Secure' },
                             { icon: 'gift', title: 'Best Packages', subtitle: 'For Every Occasion' },
@@ -131,7 +131,7 @@ export default function Welcome({
                                 {sections.event_categories?.title || 'Browse by Event Type'}
                             </h2>
                             <p className="text-[#77736C] text-sm mt-1.5 max-w-xl">
-                                {sections.event_categories?.subtitle || 'Explore tailored services and experienced suppliers for every occasion.'}
+                                {sections.event_categories?.subtitle || 'Explore tailored services and experienced event partners for every occasion.'}
                             </p>
                         </div>
 
@@ -187,8 +187,8 @@ export default function Welcome({
                 featuredSuppliers={featuredSuppliers}
                 eventCategories={eventCategories}
                 isActive={sections.featured_suppliers?.is_active !== false}
-                title={sections.featured_suppliers?.title || 'Featured Suppliers'}
-                subtitle={sections.featured_suppliers?.subtitle || 'Verified premier suppliers with exemplary ratings and proven event execution.'}
+                title={sections.featured_suppliers?.title || 'Featured Event Partners'}
+                subtitle={sections.featured_suppliers?.subtitle || 'Verified premier event partners with exemplary ratings and proven event execution.'}
                 isCustomer={false}
             />
 
@@ -199,7 +199,7 @@ export default function Welcome({
                 topPackages={topPackages}
                 isActive={sections.top_packages?.is_active !== false}
                 title={sections.top_packages?.title || 'Top Packages of the Season'}
-                subtitle={sections.top_packages?.subtitle || 'Handpicked from our highest-rated suppliers — the packages customers love most.'}
+                subtitle={sections.top_packages?.subtitle || 'Handpicked from our highest-rated event partners — the packages customers love most.'}
                 isCustomer={false}
             />
 

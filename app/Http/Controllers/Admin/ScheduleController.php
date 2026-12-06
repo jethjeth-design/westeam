@@ -82,7 +82,7 @@ class ScheduleController extends Controller
                 'suppliers' => $booking->items->map(function ($it) {
                     return [
                         'id' => $it->supplier_id,
-                        'name' => $it->supplier?->name ?? 'Supplier',
+                        'name' => $it->supplier?->name ?? 'Event Partner',
                         'business_name' => $it->supplier?->supplierProfile?->business_name,
                         'item_name' => $it->item_name,
                         'item_type' => $it->item_type,
@@ -126,7 +126,7 @@ class ScheduleController extends Controller
                     'type' => 'unavailability',
                     'id' => $unavail->id,
                     'supplier_id' => $unavail->supplier_id,
-                    'supplier_name' => $unavail->supplier?->name ?? 'Supplier',
+                    'supplier_name' => $unavail->supplier?->name ?? 'Event Partner',
                     'business_name' => $unavail->supplier?->supplierProfile?->business_name,
                     'start_date' => $start,
                     'end_date' => $end,

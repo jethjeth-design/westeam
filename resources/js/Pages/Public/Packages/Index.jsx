@@ -15,7 +15,7 @@ export default function PackagesIndex({
             <Head>
                 <meta
                     name="description"
-                    content="Explore curated individual and collaborative team packages from our trusted event and wedding suppliers."
+                    content="Explore curated individual and collaborative team packages from our trusted event and wedding partners."
                 />
             </Head>
 
@@ -30,7 +30,7 @@ export default function PackagesIndex({
                         Our Packages &amp; Services
                     </h1>
                     <p className="mt-3 text-sm sm:text-base text-[#77736C] max-w-2xl mx-auto leading-relaxed">
-                        Explore expertly curated event packages, collaborative team bundles, and professional services from our verified suppliers.
+                        Explore expertly curated event packages, collaborative team bundles, and professional services from our verified event partners.
                     </p>
                 </div>
             </div>

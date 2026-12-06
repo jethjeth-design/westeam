@@ -3,7 +3,7 @@ import axios from 'axios';
 
 export default function SupplierAvailabilityChecker({
     supplierId,
-    supplierName = 'Supplier',
+    supplierName = 'Event Partner',
     onSelectDate = null,
 }) {
     const today = new Date();
@@ -87,7 +87,7 @@ export default function SupplierAvailabilityChecker({
                         🗓️
                     </span>
                     <h3 className="text-sm font-extrabold text-softcharcoal">
-                        Check Supplier Availability
+                        Check Event Partner Availability
                     </h3>
                 </div>
                 {dateStatus && (

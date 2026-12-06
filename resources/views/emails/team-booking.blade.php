@@ -7,7 +7,7 @@
 @section('content')
 @php
     $customerName = $booking->customer->name ?? 'Valued Customer';
-    $teamName = $booking->team->name ?? 'Wedding Supplier Team';
+    $teamName = $booking->team->name ?? 'Wedding Partner Team';
     $coordinatorName = $booking->team->coordinator->name ?? 'Lead Coordinator';
     $location = $booking->event_location ?? 'To be announced';
     $eventType = $booking->event_name ?? 'Special Celebration';
@@ -46,7 +46,7 @@
                             Hello {{ $recipientName ?? 'Team' }},
                         </div>
                         <div style="font-size: 13.5px; color: #586071; line-height: 1.5; margin-top: 6px;">
-                            A new multi-supplier <strong>Team Package</strong> reservation has been booked for <strong>{{ $teamName }}</strong>.
+                            A new multi-partner <strong>Team Package</strong> reservation has been booked for <strong>{{ $teamName }}</strong>.
                         </div>
                     </td>
                 </tr>
@@ -144,7 +144,7 @@
                             {{ $item->item_name }}
                         </div>
                         <div style="font-size: 11.5px; color: #767E91; margin-top: 2px;">
-                            Supplier: {{ $item->supplier->supplierProfile->business_name ?? ($item->supplier->name ?? 'Team Member') }}
+                            Event Partner: {{ $item->supplier->supplierProfile->business_name ?? ($item->supplier->name ?? 'Team Member') }}
                         </div>
                     </td>
                     <td valign="middle" align="right" style="padding-left: 10px;">

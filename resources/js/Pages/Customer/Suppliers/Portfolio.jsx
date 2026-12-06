@@ -23,7 +23,7 @@ export default function Portfolio({
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [showBookingModal, setShowBookingModal] = useState(false);
 
-    const businessName = profile?.business_name || supplier?.name || 'Event Supplier';
+    const businessName = profile?.business_name || supplier?.name || 'Event Partner';
     const supplierId = supplier?.id;
     const fbUrl = profile?.facebook_url || profile?.facebook_page;
 
@@ -169,7 +169,7 @@ export default function Portfolio({
                                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#C99632] to-[#A87520] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:scale-105 active:scale-95"
                             >
                                 <span>📅</span>
-                                <span>Book This Supplier</span>
+                                <span>Book This Event Partner</span>
                             </Link>
                         </div>
                     </div>
@@ -211,7 +211,7 @@ export default function Portfolio({
                                         {businessName}
                                     </h1>
                                     <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                                        ✓ Verified Supplier
+                                        ✓ Verified Event Partner
                                     </span>
                                 </div>
 
@@ -579,7 +579,7 @@ export default function Portfolio({
                                             </div>
 
                                             <div className="mt-6 pt-4 border-t border-[#EFE7D8] flex items-center justify-between">
-                                                <span className="text-[11px] text-[#77736C]">Verified Vendor Service</span>
+                                                <span className="text-[11px] text-[#77736C]">Verified Event Partner Service</span>
                                                 <Link
                                                     href={route('customer.bookings.create', { service_id: service.id })}
                                                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C99632] hover:bg-[#A87520] text-white text-xs font-bold shadow-xs transition"
@@ -840,7 +840,7 @@ export default function Portfolio({
                                     href={route('customer.bookings.create', { supplier_id: supplierId })}
                                     className="block w-full rounded-xl bg-gradient-to-r from-[#C99632] to-[#A87520] py-2.5 text-center text-xs font-bold text-white hover:shadow-md transition"
                                 >
-                                    Book This Supplier
+                                    Book This Event Partner
                                 </Link>
                             </div>
                         </div>

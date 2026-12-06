@@ -181,7 +181,7 @@ export default function Show({ team, isCoordinator, userMembership }) {
                                     onClick={() => setIsInviteModalOpen(true)}
                                     className="inline-flex items-center gap-2 rounded-xl bg-champagnegold px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-darkgold active:scale-95"
                                 >
-                                    <span>➕</span> Invite Suppliers
+                                    <span>➕</span> Invite Event Partners
                                 </button>
                             </>
                         )}
@@ -220,7 +220,7 @@ export default function Show({ team, isCoordinator, userMembership }) {
                                     const supplier = member.supplier;
                                     const isLead = supplier.id === team.coordinator_id;
                                     const profile = supplier.supplier_profile;
-                                    const primaryCategory = profile?.categories?.[0]?.name || 'Supplier';
+                                    const primaryCategory = profile?.categories?.[0]?.name || 'Event Partner';
 
                                     return (
                                         <div
@@ -446,7 +446,7 @@ export default function Show({ team, isCoordinator, userMembership }) {
                                     Add Team Members
                                 </h3>
                                 <p className="text-xs text-warmgray">
-                                    Search and invite registered suppliers to collaborate in {team.name}.
+                                    Search and invite registered event partners to collaborate in {team.name}.
                                 </p>
                             </div>
                             <button
@@ -468,7 +468,7 @@ export default function Show({ team, isCoordinator, userMembership }) {
                                     type="text"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search suppliers by name, business, or category (e.g. Photography, Catering)..."
+                                    placeholder="Search event partners by name, business, or category (e.g. Photography, Catering)..."
                                     className="w-full rounded-xl border border-warmbeige py-2.5 pl-9 pr-3 text-sm shadow-xs outline-none focus:border-champagnegold focus:ring-2 focus:ring-champagne"
                                 />
                             </div>
@@ -478,13 +478,13 @@ export default function Show({ team, isCoordinator, userMembership }) {
                         <div className="mt-4 max-h-72 overflow-y-auto space-y-2.5 pr-1">
                             {isSearching ? (
                                 <p className="py-6 text-center text-xs text-gray-400">
-                                    Searching suppliers...
+                                    Searching event partners...
                                 </p>
                             ) : searchResults.length > 0 ? (
                                 searchResults.map((supplier) => {
                                     const profile = supplier.supplier_profile;
                                     const categoryName =
-                                        profile?.categories?.[0]?.name || 'Supplier';
+                                        profile?.categories?.[0]?.name || 'Event Partner';
 
                                     return (
                                         <div
@@ -518,8 +518,8 @@ export default function Show({ team, isCoordinator, userMembership }) {
                             ) : (
                                 <div className="py-8 text-center text-xs text-gray-400">
                                     {searchQuery
-                                        ? 'No matching suppliers found.'
-                                        : 'Type above to search verified suppliers to invite.'}
+                                        ? 'No matching event partners found.'
+                                        : 'Type above to search verified event partners to invite.'}
                                 </div>
                             )}
                         </div>

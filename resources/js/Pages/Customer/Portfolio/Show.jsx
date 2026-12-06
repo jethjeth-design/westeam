@@ -14,7 +14,7 @@ export default function Show({
     const businessName =
         profile?.business_name ||
         supplier?.name ||
-        'Event Supplier';
+        'Event Partner';
 
     const [lightboxIndex, setLightboxIndex] = useState(null);
 
@@ -118,7 +118,7 @@ export default function Show({
                                 href={route('customer.bookings.create', { supplier_id: portfolio.supplier_id })}
                                 className="rounded-xl bg-gradient-to-r from-[#C99632] to-[#A87520] px-4 py-2 text-xs font-bold text-white shadow-xs hover:shadow-md transition"
                             >
-                                Book Supplier
+                                Book Event Partner
                             </Link>
                         </div>
                     </div>
@@ -297,7 +297,7 @@ export default function Show({
                                 No photos available
                             </h3>
                             <p className="mt-1 text-xs text-warmgray">
-                                This supplier has not attached photographs to this project yet.
+                                This event partner has not attached photographs to this project yet.
                             </p>
                         </div>
                     )}

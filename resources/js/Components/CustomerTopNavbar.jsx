@@ -85,13 +85,13 @@ export default function CustomerTopNavbar() {
         {
             name: 'Book an Event',
             href: route('customer.bookings.create'),
-            description: 'Custom reservation with verified suppliers',
+            description: 'Custom reservation with verified event partners',
             active: currentUrl === '/customer/bookings/create',
         },
         {
             name: 'My Bookings',
             href: route('customer.bookings.index'),
-            description: 'Track vendor reservations & statuses',
+            description: 'Track event partner reservations & statuses',
             active: currentUrl === '/customer/bookings' || (currentUrl.startsWith('/customer/bookings') && currentUrl !== '/customer/bookings/create'),
         },
         {

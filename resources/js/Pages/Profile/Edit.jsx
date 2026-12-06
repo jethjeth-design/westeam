@@ -11,7 +11,7 @@ export default function Edit({ mustVerifyEmail, status }) {
 
     const roleBadge = {
         admin: { label: 'Administrator', bg: 'bg-purple-50 text-purple-700 border-purple-200', icon: '👑' },
-        supplier: { label: 'Verified Supplier', bg: 'bg-champagne text-darkgold border-indigo-200', icon: '🏢' },
+        supplier: { label: 'Verified Event Partner', bg: 'bg-champagne text-darkgold border-indigo-200', icon: '🏢' },
         customer: { label: 'Event Organizer', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: '🎉' },
     }[user?.role] || { label: 'Member', bg: 'bg-champagne text-softcharcoal border-warmbeige', icon: '👤' };
 

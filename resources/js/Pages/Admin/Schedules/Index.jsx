@@ -163,10 +163,10 @@ export default function AdminScheduleIndex({
                             <span className="text-xs text-warmgray">• Read-Only Monitoring</span>
                         </div>
                         <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-softcharcoal">
-                            Master Schedules &amp; Supplier Availability
+                            Master Schedules &amp; Event Partner Availability
                         </h1>
                         <p className="mt-1 text-xs sm:text-sm text-warmgray">
-                            Monitor all event bookings, confirmed schedules, and supplier availability blocks across the platform in real time.
+                            Monitor all event bookings, confirmed schedules, and event partner availability blocks across the platform in real time.
                         </p>
                     </div>
 
@@ -221,7 +221,7 @@ export default function AdminScheduleIndex({
                             <span className="text-2xl font-black text-rose-600">
                                 {metrics.unavailableBlocks || 0}
                             </span>
-                            <span className="text-[11px] font-semibold text-rose-700">Supplier leaves</span>
+                            <span className="text-[11px] font-semibold text-rose-700">Event Partner leaves</span>
                         </div>
                     </div>
                 </div>
@@ -256,14 +256,14 @@ export default function AdminScheduleIndex({
                             {/* Supplier Filter */}
                             <div>
                                 <label className="block text-[10px] font-bold uppercase tracking-wider text-warmgray">
-                                    Filter by Supplier
+                                    Filter by Event Partner
                                 </label>
                                 <select
                                     value={supplierFilter}
                                     onChange={(e) => handleFilterChange('supplier', e.target.value)}
                                     className="mt-1 w-full rounded-xl border border-warmbeige py-1.5 px-3 text-xs text-softcharcoal shadow-2xs focus:border-champagnegold focus:ring-1 focus:ring-champagne"
                                 >
-                                    <option value="">All Suppliers</option>
+                                    <option value="">All Event Partners</option>
                                     {suppliersList.map((s) => (
                                         <option key={s.id} value={s.id}>
                                             {s.name}
@@ -307,7 +307,7 @@ export default function AdminScheduleIndex({
                                     <option value="pending">Pending</option>
                                     <option value="completed">Completed</option>
                                     <option value="cancelled">Cancelled</option>
-                                    <option value="unavailable">Supplier Unavailable Only</option>
+                                    <option value="unavailable">Event Partner Unavailable Only</option>
                                 </select>
                             </div>
                         </div>
@@ -525,7 +525,7 @@ export default function AdminScheduleIndex({
                                             <th className="py-3 px-3">Date</th>
                                             <th className="py-3 px-3">Type &amp; Status</th>
                                             <th className="py-3 px-3">Event / Reason</th>
-                                            <th className="py-3 px-3">Customer / Supplier</th>
+                                            <th className="py-3 px-3">Customer / Event Partner</th>
                                             <th className="py-3 px-3">Location / Price</th>
                                             <th className="py-3 px-3 text-right">Inspection</th>
                                         </tr>
@@ -559,7 +559,7 @@ export default function AdminScheduleIndex({
                                                 <td className="py-3 px-3">
                                                     <p className="font-semibold text-softcharcoal">Client: {b.customer?.name}</p>
                                                     <p className="text-[10px] text-warmgray">
-                                                        {b.suppliers?.length || 0} Supplier(s) involved
+                                                        {b.suppliers?.length || 0} Event Partner(s) involved
                                                     </p>
                                                 </td>
                                                 <td className="py-3 px-3">
@@ -698,7 +698,7 @@ export default function AdminScheduleIndex({
                             {/* Participating Suppliers & Services List */}
                             <div>
                                 <h4 className="text-[11px] font-bold uppercase tracking-wider text-warmgray mb-2">
-                                    Participating Suppliers &amp; Google Calendar Status
+                                    Participating Event Partners &amp; Google Calendar Status
                                 </h4>
                                 <div className="space-y-2 max-h-48 overflow-y-auto">
                                     {selectedItem.suppliers?.map((s, idx) => (
@@ -762,7 +762,7 @@ export default function AdminScheduleIndex({
                         <div className="flex items-center justify-between border-b border-champagne pb-4">
                             <div>
                                 <span className="inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold text-rose-700">
-                                    SUPPLIER UNAVAILABLE BLOCK
+                                    EVENT PARTNER UNAVAILABLE BLOCK
                                 </span>
                                 <h3 className="mt-1.5 text-lg font-black text-softcharcoal">
                                     {selectedItem.supplier_name}

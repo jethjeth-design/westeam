@@ -83,7 +83,7 @@ class SupplierController extends Controller
 
         return back()->with(
             'success',
-            'Supplier approved successfully.'
+            'Event partner approved successfully.'
         );
     }
 
@@ -111,7 +111,7 @@ class SupplierController extends Controller
 
         return back()->with(
             'success',
-            'Supplier rejected successfully.'
+            'Event partner rejected successfully.'
         );
     }
 }

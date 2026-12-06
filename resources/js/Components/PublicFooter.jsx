@@ -4,14 +4,14 @@ export default function PublicFooter({ isCustomer = false }) {
     const exploreLinks = isCustomer
         ? [
               { label: 'Home', href: route('customer.dashboard') },
-              { label: 'Our Trusted Suppliers', href: route('customer.suppliers.index') },
+              { label: 'Our Trusted Event Partners', href: route('customer.suppliers.index') },
               { label: 'Event Categories', href: route('customer.event-categories.index') },
               { label: 'Packages & Services', href: route('customer.packages.index') },
               { label: 'Inspiration Gallery', href: route('customer.gallery.index') },
           ]
         : [
               { label: 'Home', href: '/' },
-              { label: 'Our Trusted Suppliers', href: '/suppliers' },
+              { label: 'Our Trusted Event Partners', href: '/suppliers' },
               { label: 'Event Categories', href: '/events' },
               { label: 'Packages & Services', href: '/packages' },
               { label: 'Inspiration Gallery', href: '/gallery' },
@@ -51,12 +51,12 @@ export default function PublicFooter({ isCustomer = false }) {
                                     Event & Wedding
                                 </span>
                                 <span className="text-[9px] uppercase font-bold tracking-[0.2em] text-[#C99632]">
-                                    SUPPLIER MANAGEMENT
+                                    EVENT PARTNER MANAGEMENT
                                 </span>
                             </div>
                         </div>
                         <p className="text-xs text-[#DFDAD4] leading-relaxed">
-                            Connecting premier wedding and event suppliers with clients seeking extraordinary, stress-free celebrations.
+                            Connecting premier wedding and event partners with clients seeking extraordinary, stress-free celebrations.
                         </p>
                         <div className="pt-2">
                             <p className="text-xs italic text-[#DCC9A8]">
@@ -107,12 +107,12 @@ export default function PublicFooter({ isCustomer = false }) {
                     {/* Contact & Partnership / Customer Action */}
                     <div>
                         <h4 className="font-serif text-sm font-bold text-[#EFE7D8] uppercase tracking-wider mb-4">
-                            {isCustomer ? 'Plan Your Event' : 'For Suppliers'}
+                            {isCustomer ? 'Plan Your Event' : 'For Event Partners'}
                         </h4>
                         <p className="text-xs text-[#DFDAD4] leading-relaxed mb-4">
                             {isCustomer
-                                ? 'Ready to bring your celebration to life? Connect with verified suppliers or start your booking today.'
-                                : 'Are you a passionate event professional, caterer, or photographer? Join our curated supplier network.'}
+                                ? 'Ready to bring your celebration to life? Connect with verified event partners or start your booking today.'
+                                : 'Are you a passionate event professional, caterer, or photographer? Join our curated event partner network.'}
                         </p>
                         <Link
                             href={isCustomer ? route('customer.bookings.create') : route('supplier.register')}
@@ -124,7 +124,7 @@ export default function PublicFooter({ isCustomer = false }) {
                 </div>
 
                 <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#77736C]">
-                    <p>© {new Date().getFullYear()} Event & Wedding Supplier Management. All rights reserved.</p>
+                    <p>© {new Date().getFullYear()} Event & Wedding Partner Management. All rights reserved.</p>
                     <div className="flex items-center gap-6">
                         <a href="#" className="hover:text-[#DCC9A8] transition-colors">Privacy Policy</a>
                         <a href="#" className="hover:text-[#DCC9A8] transition-colors">Terms of Service</a>

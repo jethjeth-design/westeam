@@ -30,7 +30,7 @@ export default function PublicNavbar() {
 
     const navLinks = [
         { name: 'Home', label: 'Home', href: route('home'), active: currentUrl === '/' },
-        { name: 'Event Partner', label: 'Supplier', href: route('suppliers.index'), active: currentUrl.startsWith('/suppliers') },
+        { name: 'Event Partner', label: 'Event Partner', href: route('suppliers.index'), active: currentUrl.startsWith('/suppliers') },
         {
             name: 'Services',
             label: 'Services',
@@ -80,7 +80,7 @@ export default function PublicNavbar() {
                                     Event & Wedding
                                 </span>
                                 <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#A87520]">
-                                    SUPPLIER MANAGEMENT
+                                    EVENT PARTNER MANAGEMENT
                                 </span>
                             </div>
                         </Link>
@@ -113,7 +113,7 @@ export default function PublicNavbar() {
                                 type="button"
                                 onClick={() => setSearchOpen(true)}
                                 className="p-2 text-[#77736C] hover:text-[#24221E] hover:bg-[#EFE7D8]/60 rounded-full transition-colors cursor-pointer"
-                                title="Search Suppliers & Packages"
+                                title="Search Event Partners & Packages"
                                 aria-label="Search"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -243,7 +243,7 @@ export default function PublicNavbar() {
                     <div className="w-full max-w-xl bg-white rounded-3xl p-6 shadow-2xl border border-[#EFE7D8] animate-in fade-in zoom-in-95 duration-200">
                         <div className="flex items-center justify-between pb-4 border-b border-[#EFE7D8]">
                             <h3 className="font-serif font-bold text-lg text-[#24221E]">
-                                Search Suppliers & Packages
+                                Search Event Partners & Packages
                             </h3>
                             <button
                                 onClick={() => setSearchOpen(false)}

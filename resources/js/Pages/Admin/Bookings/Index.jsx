@@ -12,8 +12,8 @@ const statusColors = {
 
 const typeLabel = {
     service: '🛠️ Service',
-    supplier_package: '📦 Package',
-    multi_supplier: '🤖 AI Multi',
+    supplier_package: '📦 Event Partner Package',
+    multi_supplier: '🤖 Multi-Partner AI',
     team_package: '👥 Team',
 };
 

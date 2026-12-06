@@ -167,7 +167,7 @@ export default function Edit({ portfolio, categories = [] }) {
 
     return (
         <DashboardLayout>
-            <Head title={`Edit "${portfolio.title}" - Supplier Dashboard`} />
+            <Head title={`Edit "${portfolio.title}" - Event Partner Dashboard`} />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-10">
                 {/* Header & Breadcrumbs */}

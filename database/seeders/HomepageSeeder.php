@@ -23,10 +23,10 @@ class HomepageSeeder extends Seeder
         $banners = [
             [
                 'badge' => 'Your Perfect Event Starts Here',
-                'title' => 'Find the Best Suppliers for Your Special Moments',
-                'subtitle' => 'Connect with trusted suppliers, explore amazing packages, and make your dream event a reality.',
+                'title' => 'Find the Best Event Partners for Your Special Moments',
+                'subtitle' => 'Connect with trusted event partners, explore amazing packages, and make your dream event a reality.',
                 'image_url' => 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80',
-                'button_text' => 'Explore Suppliers',
+                'button_text' => 'Explore Event Partners',
                 'button_url' => '/suppliers',
                 'secondary_button_text' => 'View Packages',
                 'secondary_button_url' => '/packages',
@@ -38,7 +38,7 @@ class HomepageSeeder extends Seeder
                 'title' => 'Curated Wedding & Gala Experiences',
                 'subtitle' => 'From intimate vows to grand ballroom receptions, discover professionals who craft memories that last a lifetime.',
                 'image_url' => 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=2000&q=80',
-                'button_text' => 'Explore Suppliers',
+                'button_text' => 'Explore Event Partners',
                 'button_url' => '/suppliers',
                 'secondary_button_text' => 'View Packages',
                 'secondary_button_url' => '/packages',
@@ -84,7 +84,7 @@ class HomepageSeeder extends Seeder
             [
                 'badge' => 'Flawless Coordination & Planning',
                 'title' => 'Relax and Enjoy, Leave Every Detail to the Pros',
-                'subtitle' => 'Experienced coordinators handling timeline, suppliers, logistics, and guest hospitality seamlessly.',
+                'subtitle' => 'Experienced coordinators handling timeline, event partners, logistics, and guest hospitality seamlessly.',
                 'image_url' => 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=2000&q=80',
                 'button_text' => 'Explore Coordinators',
                 'button_url' => '/suppliers',
@@ -118,7 +118,7 @@ class HomepageSeeder extends Seeder
                 'content' => [
                     [
                         'icon' => 'shield-check',
-                        'title' => 'Trusted Suppliers',
+                        'title' => 'Trusted Event Partners',
                         'subtitle' => 'Verified & Professional',
                     ],
                     [
@@ -141,7 +141,7 @@ class HomepageSeeder extends Seeder
             [
                 'section_key' => 'event_categories',
                 'title' => 'Browse by Event Type',
-                'subtitle' => 'Explore tailored services and experienced suppliers for every occasion.',
+                'subtitle' => 'Explore tailored services and experienced event partners for every occasion.',
                 'is_active' => true,
                 'sort_order' => 3,
                 'content' => [
@@ -151,8 +151,8 @@ class HomepageSeeder extends Seeder
             ],
             [
                 'section_key' => 'featured_suppliers',
-                'title' => 'Featured Suppliers',
-                'subtitle' => 'Top-rated suppliers based on customer reviews and bookings.',
+                'title' => 'Featured Event Partners',
+                'subtitle' => 'Top-rated event partners based on customer reviews and bookings.',
                 'is_active' => true,
                 'sort_order' => 4,
                 'content' => [
@@ -174,7 +174,7 @@ class HomepageSeeder extends Seeder
             [
                 'section_key' => 'gallery_preview',
                 'title' => 'Moments from Real Celebrations',
-                'subtitle' => 'Browse recent photos and inspirations from our verified suppliers.',
+                'subtitle' => 'Browse recent photos and inspirations from our verified event partners.',
                 'is_active' => true,
                 'sort_order' => 6,
                 'content' => [
@@ -201,7 +201,7 @@ class HomepageSeeder extends Seeder
         }
 
         // 4. Seed Homepage Settings (Buttons & copy)
-        HomepageSetting::set('site_title', 'Event & Wedding Supplier Management');
+        HomepageSetting::set('site_title', 'Event & Wedding Partner Management');
         HomepageSetting::set('site_tagline', 'Your Special Moments, Our Priority');
         HomepageSetting::set('hero_autoplay_interval', '5000');
         HomepageSetting::set('promo_button_text', 'Browse Packages');

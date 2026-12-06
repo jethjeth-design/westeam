@@ -106,7 +106,7 @@ export default function Index({
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search messages or suppliers..."
+                                placeholder="Search messages or event partners..."
                                 className="w-full rounded-xl border border-warmbeige bg-ivory/70 py-2 pl-9 pr-4 text-xs text-softcharcoal outline-none transition focus:border-champagnegold focus:bg-white focus:ring-2 focus:ring-champagne"
                             />
                         </div>
@@ -402,7 +402,7 @@ export default function Index({
                                 Select a conversation
                             </h3>
                             <p className="mt-1 text-xs text-warmgray max-w-sm">
-                                Choose a supplier, customer, or internal team collaboration channel from the left to start messaging.
+                                Choose an event partner, customer, or internal team collaboration channel from the left to start messaging.
                             </p>
                         </div>
                     )}

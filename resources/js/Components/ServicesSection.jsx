@@ -5,7 +5,7 @@ export default function ServicesSection({
     services = [],
     isActive = true,
     title = 'Curated Event Services',
-    subtitle = 'Explore individual services tailored by our verified suppliers to make every moment extraordinary.',
+    subtitle = 'Explore individual services tailored by our verified event partners to make every moment extraordinary.',
 }) {
     const [selectedService, setSelectedService] = useState(null);
 
@@ -121,9 +121,9 @@ export default function ServicesSection({
                                             </div>
                                             <div className="min-w-0 flex-1 flex items-center gap-1.5">
                                                 <span className="text-xs font-bold text-[#77736C] truncate group-hover:text-[#24221E] transition-colors">
-                                                    {service.supplier_name || 'Verified Supplier'}
+                                                    {service.supplier_name || 'Verified Event Partner'}
                                                 </span>
-                                                <span className="text-[10px] text-emerald-600 font-bold shrink-0" title="Verified Supplier">
+                                                <span className="text-[10px] text-emerald-600 font-bold shrink-0" title="Verified Event Partner">
                                                     ✓
                                                 </span>
                                             </div>
@@ -255,7 +255,7 @@ export default function ServicesSection({
                             <div>
                                 <h4 className="font-serif font-bold text-sm text-[#24221E] mb-2">Service Details</h4>
                                 <p className="text-xs text-[#77736C] leading-relaxed whitespace-pre-line">
-                                    {selectedService.description || 'No detailed description available. Contact supplier or proceed to booking to inquire.'}
+                                    {selectedService.description || 'No detailed description available. Contact event partner or proceed to booking to inquire.'}
                                 </p>
                             </div>
 
@@ -278,7 +278,7 @@ export default function ServicesSection({
                                             {selectedService.supplier_name}
                                         </p>
                                         <p className="text-[10px] text-emerald-600 font-semibold">
-                                            Verified Supplier
+                                            Verified Event Partner
                                         </p>
                                     </div>
                                 </div>

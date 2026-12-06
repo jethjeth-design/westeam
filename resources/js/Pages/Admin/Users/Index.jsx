@@ -52,7 +52,7 @@ export default function Index({ users, filters = {} }) {
                     >
                         <option value="">All Roles</option>
                         <option value="admin">Admin</option>
-                        <option value="supplier">Supplier</option>
+                        <option value="supplier">Event Partner</option>
                         <option value="customer">Customer</option>
                     </select>
                     <button
@@ -90,7 +90,7 @@ export default function Index({ users, filters = {} }) {
                                             <td className="px-4 py-3 text-xs text-softcharcoal">{user.email}</td>
                                             <td className="px-4 py-3">
                                                 <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 ring-inset capitalize ${roleColors[user.role] ?? 'bg-champagne text-softcharcoal ring-warmgray/20'}`}>
-                                                    {user.role}
+                                                    {user.role === 'supplier' ? 'Event Partner' : user.role}
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3 text-xs text-warmgray">

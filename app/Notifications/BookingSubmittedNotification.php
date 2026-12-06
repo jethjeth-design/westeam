@@ -20,13 +20,12 @@ class BookingSubmittedNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        return ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
         $isCustomer = $this->recipientType === 'customer';
-        $isCoordinator = $this->recipientType === 'coordinator';
 
         $actionUrl = $isCustomer
             ? route('customer.bookings.show', ['booking' => $this->booking->id ?? 1])
@@ -38,11 +37,17 @@ class BookingSubmittedNotification extends Notification
             default => "New Booking Request: {$this->booking->event_name} [{$this->booking->booking_reference}]",
         };
 
+        $supplierItems = $this->booking->items;
+        if ($supplierItems->isEmpty() && $this->bookingItem) {
+            $supplierItems = collect([$this->bookingItem]);
+        }
+
         return (new MailMessage)
             ->subject($subject)
             ->view('emails.new-booking', [
                 'booking' => $this->booking,
-                'bookingItem' => $this->bookingItem,
+                'bookingItem' => $this->bookingItem ?? $supplierItems->first(),
+                'supplierItems' => $supplierItems,
                 'recipientType' => $this->recipientType,
                 'recipientName' => $notifiable->name,
                 'actionUrl' => $actionUrl,

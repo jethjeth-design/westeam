@@ -116,7 +116,7 @@ export default function BookingModal({
                                     : bookingType === 'supplier_package'
                                     ? '📦 Package Booking'
                                     : bookingType === 'multi_supplier'
-                                    ? '🤖 Multi-Supplier Booking'
+                                    ? '🤖 Multi-Partner Booking'
                                     : '🛠️ Service Booking'}
                             </span>
                         </div>
@@ -138,7 +138,7 @@ export default function BookingModal({
                     {/* Selected Items Summary Card */}
                     <div className="rounded-2xl border border-champagne bg-gradient-to-br from-indigo-50/60 via-purple-50/20 to-white p-4">
                         <p className="text-xs font-bold uppercase tracking-wider text-indigo-900">
-                            Included Items & Suppliers ({items.length})
+                            Included Items & Event Partners ({items.length})
                         </p>
 
                         <div className="mt-3 divide-y divide-champagne/60">
@@ -204,14 +204,14 @@ export default function BookingModal({
                             {availabilityState.loading && (
                                 <div className="mt-2 flex items-center gap-1.5 text-xs text-warmgray animate-pulse">
                                     <span className="h-2 w-2 rounded-full bg-champagnegold animate-ping" />
-                                    <span>Checking supplier availability...</span>
+                                    <span>Checking event partner availability...</span>
                                 </div>
                             )}
 
                             {!availabilityState.loading && availabilityState.checked && availabilityState.allAvailable && (
                                 <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                                     <span>✓</span>
-                                    <span>All selected suppliers are available on this date!</span>
+                                    <span>All selected event partners are available on this date!</span>
                                 </div>
                             )}
 
@@ -297,7 +297,7 @@ export default function BookingModal({
                     {/* Notice */}
                     <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900">
                         <p>
-                            <strong>Status Policy:</strong> Submitting will create a <strong>Pending</strong> reservation. The supplier(s) or team coordinator will receive an email & dashboard notification to accept or decline.
+                            <strong>Status Policy:</strong> Submitting will create a <strong>Pending</strong> reservation. The event partner(s) or team coordinator will receive an email & dashboard notification to accept or decline.
                         </p>
                     </div>
 

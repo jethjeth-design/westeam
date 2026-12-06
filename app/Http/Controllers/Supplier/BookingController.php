@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Package;
-use App\Notifications\BookingStatusUpdatedNotification;
 use App\Notifications\ReviewReminderNotification;
+use App\Services\BookingEmailService;
 use App\Services\GoogleCalendarService;
 use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
@@ -91,34 +91,41 @@ class BookingController extends Controller
 
             $booking = $item->booking;
             $booking->recalculateStatus();
-
-            // Notify Customer
-            try {
-                $booking->customer->notify(new BookingStatusUpdatedNotification($booking, $item, 'accepted'));
-            } catch (\Throwable $e) {
-                logger()->error('Status update notification error: '.$e->getMessage());
-            }
-
-            // Downpayment notification to customer
-            $price = (float) ($item->package?->price ?? $item->service?->price ?? 0);
-            $downpayment = $price * 0.2;
-            if ($downpayment > 0) {
-                NotificationService::notifyCustomerDownpaymentRequired($booking, $downpayment);
-            }
-
-            // Notify Admin
-            NotificationService::notifyAdminBookingActivity(
-                $booking,
-                "Supplier {$item->supplier->name} accepted '{$item->item_name}'"
-            );
-
-            // Sync with Google Calendar if connected
-            try {
-                app(GoogleCalendarService::class)->syncBookingItem($item);
-            } catch (\Throwable $e) {
-                logger()->error('Google Calendar sync upon accept failed: '.$e->getMessage());
-            }
         });
+
+        $item->refresh();
+        $booking = $item->booking->loadMissing([
+            'customer',
+            'items.supplier.supplierProfile',
+            'team.coordinator.supplierProfile',
+            'team.coordinator.paymentSetting',
+        ]);
+        $item->loadMissing(['supplier.supplierProfile', 'supplier.paymentSetting', 'service', 'package']);
+
+        // Send acceptance email separately after DB commit.
+        $emailService = app(BookingEmailService::class);
+        $emailService->sendBookingAcceptedEmail($booking, $item);
+
+        // Separate in-app database notifications.
+        $supplierName = $item->supplier?->supplierProfile?->business_name ?? ($item->supplier?->name ?? 'Event Partner');
+        NotificationService::notifyCustomerBookingAccepted($booking, $supplierName, $item);
+
+        $downpayment = $emailService->calculateDownpayment($booking, $item, false)['amount'];
+        if ($downpayment > 0) {
+            NotificationService::notifyCustomerDownpaymentRequired($booking, $downpayment);
+        }
+
+        NotificationService::notifyAdminBookingActivity(
+            $booking,
+            "Event Partner {$item->supplier->name} accepted '{$item->item_name}'"
+        );
+
+        // Sync with Google Calendar if connected
+        try {
+            app(GoogleCalendarService::class)->syncBookingItem($item);
+        } catch (\Throwable $e) {
+            logger()->error('Google Calendar sync upon accept failed: '.$e->getMessage());
+        }
 
         return back()->with('success', "You have accepted the booking for '{$item->item_name}'.");
     }
@@ -130,6 +137,10 @@ class BookingController extends Controller
     {
         if ($item->supplier_id !== $request->user()->id) {
             abort(403, 'Unauthorized booking item access.');
+        }
+
+        if ($item->status !== 'pending') {
+            return back()->with('error', 'Only pending bookings can be declined.');
         }
 
         $validated = $request->validate([
@@ -145,26 +156,25 @@ class BookingController extends Controller
 
             $booking = $item->booking;
             $booking->recalculateStatus();
-
-            // Notify Customer
-            try {
-                $booking->customer->notify(new BookingStatusUpdatedNotification(
-                    $booking,
-                    $item,
-                    'rejected',
-                    $validated['rejection_reason']
-                ));
-            } catch (\Throwable $e) {
-                logger()->error('Status update notification error: '.$e->getMessage());
-            }
-
-            // Remove from Google Calendar if previously synced
-            try {
-                app(GoogleCalendarService::class)->removeBookingItem($item);
-            } catch (\Throwable $e) {
-                logger()->error('Google Calendar remove upon reject failed: '.$e->getMessage());
-            }
         });
+
+        $item->refresh();
+        $booking = $item->booking->loadMissing(['customer', 'items.supplier.supplierProfile']);
+        $item->loadMissing(['supplier.supplierProfile']);
+
+        // Send rejection email separately after DB commit.
+        app(BookingEmailService::class)->sendBookingRejectedEmail($booking, $item, $validated['rejection_reason']);
+
+        // Separate in-app database notification.
+        $supplierName = $item->supplier?->supplierProfile?->business_name ?? ($item->supplier?->name ?? 'Event Partner');
+        NotificationService::notifyCustomerBookingRejected($booking, $supplierName, $validated['rejection_reason']);
+
+        // Remove from Google Calendar if previously synced
+        try {
+            app(GoogleCalendarService::class)->removeBookingItem($item);
+        } catch (\Throwable $e) {
+            logger()->error('Google Calendar remove upon reject failed: '.$e->getMessage());
+        }
 
         return back()->with('success', 'Booking request has been declined.');
     }
@@ -211,28 +221,52 @@ class BookingController extends Controller
             abort(403, 'Only the designated Team Coordinator can manage this team package booking.');
         }
 
+        if ($booking->overall_status !== 'pending') {
+            return back()->with('error', 'Only pending team bookings can be accepted.');
+        }
+
         DB::transaction(function () use ($booking) {
             $booking->update(['overall_status' => 'accepted']);
             $booking->items()->update([
                 'status' => 'accepted',
                 'responded_at' => now(),
             ]);
-
-            // Notify customer
-            foreach ($booking->items as $item) {
-                try {
-                    $booking->customer->notify(new BookingStatusUpdatedNotification($booking, $item, 'accepted'));
-                } catch (\Throwable $e) {
-                    logger()->error('Coordinator accept notice error: '.$e->getMessage());
-                }
-
-                try {
-                    app(GoogleCalendarService::class)->syncBookingItem($item);
-                } catch (\Throwable $e) {
-                    logger()->error('Google Calendar sync coordinator accept failed: '.$e->getMessage());
-                }
-            }
         });
+
+        $booking->refresh();
+        $booking->load([
+            'customer',
+            'items.supplier.supplierProfile',
+            'team.coordinator.supplierProfile',
+            'team.coordinator.paymentSetting',
+        ]);
+
+        // Send a single acceptance email to the customer after commit.
+        $emailService = app(BookingEmailService::class);
+        $emailService->sendTeamBookingAcceptedEmail($booking);
+
+        // Separate in-app database notifications.
+        $teamName = $booking->team?->name ?? ($supplier->supplierProfile?->business_name ?? $supplier->name);
+        $primaryItem = $booking->items->first();
+        NotificationService::notifyCustomerBookingAccepted($booking, $teamName, $primaryItem);
+
+        $downpayment = $emailService->calculateDownpayment($booking, $primaryItem, true)['amount'];
+        if ($downpayment > 0) {
+            NotificationService::notifyCustomerDownpaymentRequired($booking, $downpayment);
+        }
+
+        NotificationService::notifyAdminBookingActivity(
+            $booking,
+            "Team Coordinator {$supplier->name} accepted team booking '{$booking->event_name}'"
+        );
+
+        foreach ($booking->items as $item) {
+            try {
+                app(GoogleCalendarService::class)->syncBookingItem($item);
+            } catch (\Throwable $e) {
+                logger()->error('Google Calendar sync coordinator accept failed: '.$e->getMessage());
+            }
+        }
 
         return back()->with('success', "Team Package for '{$booking->event_name}' accepted on behalf of the entire team!");
     }
@@ -248,6 +282,10 @@ class BookingController extends Controller
             abort(403, 'Only the designated Team Coordinator can manage this team package booking.');
         }
 
+        if ($booking->overall_status !== 'pending') {
+            return back()->with('error', 'Only pending team bookings can be declined.');
+        }
+
         $validated = $request->validate([
             'rejection_reason' => 'required|string|max:500',
         ]);
@@ -259,26 +297,25 @@ class BookingController extends Controller
                 'rejection_reason' => $validated['rejection_reason'],
                 'responded_at' => now(),
             ]);
-
-            foreach ($booking->items as $item) {
-                try {
-                    $booking->customer->notify(new BookingStatusUpdatedNotification(
-                        $booking,
-                        $item,
-                        'rejected',
-                        $validated['rejection_reason']
-                    ));
-                } catch (\Throwable $e) {
-                    logger()->error('Coordinator reject notice error: '.$e->getMessage());
-                }
-
-                try {
-                    app(GoogleCalendarService::class)->removeBookingItem($item);
-                } catch (\Throwable $e) {
-                    logger()->error('Google Calendar remove coordinator reject failed: '.$e->getMessage());
-                }
-            }
         });
+
+        $booking->refresh();
+        $booking->load(['customer', 'items.supplier.supplierProfile', 'team.coordinator.supplierProfile']);
+
+        // Send a single rejection email to the customer after commit.
+        app(BookingEmailService::class)->sendTeamBookingRejectedEmail($booking, $validated['rejection_reason']);
+
+        // Separate in-app database notification.
+        $teamName = $booking->team?->name ?? ($supplier->supplierProfile?->business_name ?? $supplier->name);
+        NotificationService::notifyCustomerBookingRejected($booking, $teamName, $validated['rejection_reason']);
+
+        foreach ($booking->items as $item) {
+            try {
+                app(GoogleCalendarService::class)->removeBookingItem($item);
+            } catch (\Throwable $e) {
+                logger()->error('Google Calendar remove coordinator reject failed: '.$e->getMessage());
+            }
+        }
 
         return back()->with('success', 'Team package booking has been declined.');
     }

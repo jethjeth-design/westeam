@@ -39,19 +39,19 @@ export default function SuppliersIndex({ suppliers, categories = [], eventCatego
     };
 
     return (
-        <PublicLayout title="Our Trusted Suppliers">
+        <PublicLayout title="Our Trusted Event Partners">
             <Head>
-                <meta name="description" content="Discover talented and reliable event suppliers for your special moments." />
+                <meta name="description" content="Discover talented and reliable event partners for your special moments." />
             </Head>
 
             {/* Header Title Section */}
             <div className="bg-[#F8F5EF] pt-12 pb-8 border-b border-[#EFE7D8]/60">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                     <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#24221E] tracking-tight">
-                        Our Trusted Suppliers
+                        Our Trusted Event Partners
                     </h1>
                     <p className="mt-3 text-sm sm:text-base text-[#77736C] max-w-2xl mx-auto">
-                        Discover talented and reliable suppliers for your special moments.
+                        Discover talented and reliable event partners for your special moments.
                     </p>
                 </div>
             </div>
@@ -68,7 +68,7 @@ export default function SuppliersIndex({ suppliers, categories = [], eventCatego
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search supplier name..."
+                            placeholder="Search event partner name..."
                             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#EFE7D8] text-sm text-[#24221E] placeholder-[#77736C] focus:ring-2 focus:ring-[#C99632] focus:border-transparent outline-none"
                         />
                         <svg
@@ -98,7 +98,7 @@ export default function SuppliersIndex({ suppliers, categories = [], eventCatego
                                     ))}
                                 </optgroup>
                             )}
-                            <optgroup label="Supplier Services">
+                            <optgroup label="Event Partner Services">
                                 {categories.map((cat) => (
                                     <option key={cat.id} value={cat.name}>
                                         {cat.name}
@@ -213,7 +213,7 @@ export default function SuppliersIndex({ suppliers, categories = [], eventCatego
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                         </div>
-                        <h3 className="font-serif font-bold text-lg text-[#24221E]">No suppliers found</h3>
+                        <h3 className="font-serif font-bold text-lg text-[#24221E]">No event partners found</h3>
                         <p className="text-xs text-[#77736C] mt-1 max-w-sm mx-auto">
                             Try adjusting your search criteria, category, or location filter.
                         </p>
@@ -224,7 +224,7 @@ export default function SuppliersIndex({ suppliers, categories = [], eventCatego
                 {suppliers.links && suppliers.links.length > 3 && (
                     <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#EFE7D8] pt-6">
                         <p className="text-xs text-[#77736C]">
-                            Showing {suppliers.from || 0} - {suppliers.to || 0} of {suppliers.total} suppliers
+                            Showing {suppliers.from || 0} - {suppliers.to || 0} of {suppliers.total} event partners
                         </p>
                         <div className="flex items-center gap-1.5">
                             {suppliers.links.map((link, i) => (

@@ -27,7 +27,7 @@ export default function Register() {
 
     return (
         <GuestLayout maxWidth="max-w-md">
-            <Head title="Supplier Registration - Event & Wedding" />
+            <Head title="Event Partner Registration - Event & Wedding" />
 
             {/* Role Switcher Tabs */}
             <div className="mb-6 flex rounded-2xl bg-[#F4EDDA]/50 p-1 border border-[#E9DBB5]/60">
@@ -38,7 +38,7 @@ export default function Register() {
                     Customer Account
                 </Link>
                 <span className="flex-1 rounded-xl bg-white py-2 text-center text-xs font-semibold text-[#24221E] shadow-sm">
-                    Supplier Account
+                    Event Partner Account
                 </span>
             </div>
 
@@ -46,10 +46,10 @@ export default function Register() {
             <div className="text-center">
                 <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#F4E7CE] px-3 py-1 text-xs font-medium text-[#A87520]">
                     <span>✦</span>
-                    <span>Supplier Partner Portal</span>
+                    <span>Event Partner Portal</span>
                 </div>
                 <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#24221E] sm:text-4xl">
-                    Join as a Supplier
+                    Join as an Event Partner
                 </h1>
                 <p className="mt-2 text-sm text-[#77736C]">
                     Grow your business and connect with wedding clients
@@ -107,7 +107,7 @@ export default function Register() {
                         value={data.email}
                         className="mt-1.5 block w-full rounded-xl border-[#DFDAD4] bg-[#FCFAF7] px-4 py-2.5 text-sm text-[#24221E] shadow-sm transition-all focus:border-[#C58B38] focus:bg-white focus:ring-[#C58B38]"
                         autoComplete="username"
-                        placeholder="supplier@example.com"
+                        placeholder="partner@example.com"
                         onChange={(e) => setData('email', e.target.value)}
                         required
                     />
@@ -161,7 +161,7 @@ export default function Register() {
                 </div>
 
                 <div className="rounded-xl border border-[#E9DBB5]/70 bg-[#FAF6ED] p-3 text-xs text-[#7A6032]">
-                    <span className="font-semibold">Note:</span> New supplier accounts are initialized with pending status and reviewed by an administrator.
+                    <span className="font-semibold">Note:</span> New event partner accounts are initialized with pending status and reviewed by an administrator.
                 </div>
 
                 <div className="pt-2">
@@ -170,14 +170,14 @@ export default function Register() {
                         disabled={processing}
                         className="w-full rounded-xl bg-[#24221E] px-4 py-3 text-sm font-semibold tracking-wide text-white shadow-md transition-all duration-200 hover:bg-[#3F3D39] hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#C58B38] focus:ring-offset-2 active:scale-[0.99] disabled:opacity-50"
                     >
-                        {processing ? 'Registering supplier...' : 'Register as Supplier'}
+                        {processing ? 'Registering event partner...' : 'Register as Event Partner'}
                     </button>
                 </div>
             </form>
 
             {/* Footer */}
             <div className="mt-8 border-t border-[#EFECE9] pt-6 text-center text-xs text-[#77736C]">
-                <span>Already registered as a supplier? </span>
+                <span>Already registered as an event partner? </span>
                 <Link
                     href={route('login')}
                     className="font-medium text-[#C58B38] transition-colors hover:text-[#A87520] hover:underline"

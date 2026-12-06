@@ -4,7 +4,7 @@ export default function TopPackagesSection({
     topPackages = [],
     isActive = true,
     title = 'Top Packages of the Season',
-    subtitle = 'Handpicked from our highest-rated suppliers — the packages customers love most.',
+    subtitle = 'Handpicked from our highest-rated event partners — the packages customers love most.',
     isCustomer = false,
 }) {
     if (isActive === false || !topPackages || topPackages.length === 0) return null;

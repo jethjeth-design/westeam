@@ -360,7 +360,7 @@ export default function Index({
                                 <span className="text-emerald-500">✓</span> Active Package
                             </span>
                             <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-softcharcoal shadow-xs border border-warmbeige">
-                                <span className="text-emerald-500">✓</span> Approved Supplier
+                                <span className="text-emerald-500">✓</span> Approved Event Partner
                             </span>
                             <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-softcharcoal shadow-xs border border-warmbeige">
                                 <span className="text-emerald-500">✓</span> ≥ 5 Completed Bookings
@@ -441,7 +441,7 @@ export default function Index({
                                     type="text"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    placeholder="Search package, supplier, category..."
+                                    placeholder="Search package, event partner, category..."
                                     className="w-60 rounded-xl border border-warmbeige bg-ivory/50 py-2 pl-8 pr-3 text-xs text-softcharcoal placeholder:text-warmgray focus:border-champagnegold focus:bg-white focus:outline-none focus:ring-2 focus:ring-champagne transition"
                                 />
                                 <span className="absolute left-2.5 top-2.5 text-xs text-warmgray">🔍</span>
@@ -499,7 +499,7 @@ export default function Index({
                                     <tr>
                                         <th className="px-4 py-3.5 w-14">Rank</th>
                                         <th className="px-4 py-3.5">Package Details</th>
-                                        <th className="px-4 py-3.5">Supplier</th>
+                                        <th className="px-4 py-3.5">Event Partner</th>
                                         <th className="px-4 py-3.5">Price</th>
                                         <th className="px-4 py-3.5">Customer Rating</th>
                                         <th className="px-4 py-3.5">Bookings</th>
@@ -587,7 +587,7 @@ export default function Index({
                                                         <span className={`inline-block mt-0.5 text-[9px] font-bold ${
                                                             pkg.supplier.status === 'approved' ? 'text-emerald-600' : 'text-amber-600'
                                                         }`}>
-                                                            {pkg.supplier.status === 'approved' ? '✓ Approved Supplier' : 'Pending Verification'}
+                                                            {pkg.supplier.status === 'approved' ? '✓ Approved Event Partner' : 'Pending Verification'}
                                                         </span>
                                                     </div>
                                                 </td>
@@ -899,7 +899,7 @@ export default function Index({
                                             </span>
                                         </div>
                                         <div className="flex items-center justify-between">
-                                            <span className="text-softcharcoal">2. Belongs to Approved Supplier</span>
+                                            <span className="text-softcharcoal">2. Belongs to Approved Event Partner</span>
                                             <span className={`font-bold ${selectedPackage.criteria?.supplier_is_approved ? 'text-emerald-600' : 'text-rose-600'}`}>
                                                 {selectedPackage.criteria?.supplier_is_approved ? '✓ Passed (Approved)' : '✕ Pending/Unapproved'}
                                             </span>
@@ -1088,7 +1088,7 @@ export default function Index({
 
                                         <div className="rounded-xl border border-champagne bg-ivory/80 p-3">
                                             <h5 className="font-bold uppercase tracking-wider text-warmgray text-[10px] mb-1.5">
-                                                Supplier Profile & Contact
+                                                Event Partner Profile & Contact
                                             </h5>
                                             <div className="grid grid-cols-2 gap-2 text-xs">
                                                 <div>
@@ -1104,7 +1104,7 @@ export default function Index({
                                                     <p className="font-semibold text-softcharcoal">{selectedPackage.supplier.contact_number || 'N/A'}</p>
                                                 </div>
                                                 <div>
-                                                    <span className="text-warmgray">Supplier Status:</span>
+                                                    <span className="text-warmgray">Event Partner Status:</span>
                                                     <p className="font-semibold text-emerald-600">{selectedPackage.supplier.status}</p>
                                                 </div>
                                             </div>

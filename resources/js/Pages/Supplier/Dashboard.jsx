@@ -22,7 +22,7 @@ export default function Dashboard({
 
     return (
         <DashboardLayout>
-            <Head title="Supplier Dashboard - Westeam" />
+            <Head title="Event Partner Dashboard - Westeam" />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-10">
                 {/* Header */}
@@ -30,12 +30,12 @@ export default function Dashboard({
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="inline-flex items-center rounded-md bg-champagne px-2.5 py-1 text-xs font-bold text-darkgold ring-1 ring-inset ring-indigo-700/10">
-                                💼 Supplier Portal
+                                💼 Event Partner Portal
                             </span>
                             <span className="text-xs text-warmgray">• Overview & Teams</span>
                         </div>
                         <h1 className="mt-2 text-3xl font-black tracking-tight text-softcharcoal">
-                            Supplier Dashboard
+                            Event Partner Dashboard
                         </h1>
                         <p className="mt-1 text-sm text-warmgray">
                             Manage your services, accept bookings, and collaborate with teams.
@@ -72,7 +72,7 @@ export default function Dashboard({
                                     Profile Application Update Required
                                 </h3>
                                 <p className="mt-1 text-xs text-red-700">
-                                    Your supplier application was not approved. Please update your business details and submit again.
+                                    Your event partner application was not approved. Please update your business details and submit again.
                                 </p>
                                 {supplierProfile.rejection_reason && (
                                     <div className="mt-2.5 rounded-xl border border-red-200/60 bg-white p-3 text-xs text-softcharcoal">
@@ -101,7 +101,7 @@ export default function Dashboard({
                                     Account Pending Approval
                                 </h3>
                                 <p className="mt-1 text-xs text-amber-700">
-                                    Your supplier account is currently being reviewed by administrators. You will be notified once verified!
+                                    Your event partner account is currently being reviewed by administrators. You will be notified once verified!
                                 </p>
                             </div>
                         </div>

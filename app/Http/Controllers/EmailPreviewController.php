@@ -122,10 +122,12 @@ class EmailPreviewController extends Controller
                 'booking' => $booking,
                 'bookingItem' => $item1,
                 'status' => 'accepted',
+                'requiredDownpayment' => 13000.00,
+                'downpaymentPercentage' => 20,
                 'responseNotes' => 'Thank you for choosing Hayes Visuals! We are thrilled to capture your special day in Tagaytay. Our team will arrive at 1:00 PM.',
                 'recipientName' => $customer->name,
                 'actionUrl' => url('/customer/bookings/88'),
-                'subject' => "✓ Booking Confirmed: {$booking->event_name} - {$item1->item_name}",
+                'subject' => "✓ Booking Accepted: {$booking->event_name} - {$item1->item_name}",
             ]),
 
             'booking-rejected' => response()->view('emails.booking-rejected', [
@@ -250,12 +252,12 @@ class EmailPreviewController extends Controller
                 .'<div style="font-size: 11px; font-weight: 600; color: #C09D62; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px;">Email Notification Template Previews</div>'
                 .'<div style="font-size: 13.5px; color: #6D7588; margin-top: 14px; margin-bottom: 28px;">Click below to preview live responsive Blade email notifications:</div>'
                 .'<div style="display: grid; gap: 12px; text-align: left;">'
-                .'<a href="/email-previews/new-booking-supplier" style="display: block; padding: 14px 18px; background: #FAF8F5; border: 1px solid #EFEAE2; border-radius: 10px; text-decoration: none; color: #2D3142; font-weight: 600; font-size: 14px;">📬 1. New Booking Request (Supplier)</a>'
+                .'<a href="/email-previews/new-booking-supplier" style="display: block; padding: 14px 18px; background: #FAF8F5; border: 1px solid #EFEAE2; border-radius: 10px; text-decoration: none; color: #2D3142; font-weight: 600; font-size: 14px;">📬 1. New Booking Request (Event Partner)</a>'
                 .'<a href="/email-previews/new-booking-customer" style="display: block; padding: 14px 18px; background: #FAF8F5; border: 1px solid #EFEAE2; border-radius: 10px; text-decoration: none; color: #2D3142; font-weight: 600; font-size: 14px;">✉️ 2. New Booking Submitted (Customer Confirmation)</a>'
                 .'<a href="/email-previews/booking-accepted" style="display: block; padding: 14px 18px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; text-decoration: none; color: #166534; font-weight: 600; font-size: 14px;">✓ 3. Booking Accepted & Confirmed</a>'
                 .'<a href="/email-previews/booking-rejected" style="display: block; padding: 14px 18px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; text-decoration: none; color: #991B1B; font-weight: 600; font-size: 14px;">✕ 4. Booking Declined / Rejected</a>'
                 .'<a href="/email-previews/payment-submitted-customer" style="display: block; padding: 14px 18px; background: #FAF8F5; border: 1px solid #EFEAE2; border-radius: 10px; text-decoration: none; color: #2D3142; font-weight: 600; font-size: 14px;">💳 5. Payment Submitted (Customer Confirmation)</a>'
-                .'<a href="/email-previews/payment-submitted-supplier" style="display: block; padding: 14px 18px; background: #FAF8F5; border: 1px solid #EFEAE2; border-radius: 10px; text-decoration: none; color: #2D3142; font-weight: 600; font-size: 14px;">🔔 6. New Payment Received (Supplier Review)</a>'
+                .'<a href="/email-previews/payment-submitted-supplier" style="display: block; padding: 14px 18px; background: #FAF8F5; border: 1px solid #EFEAE2; border-radius: 10px; text-decoration: none; color: #2D3142; font-weight: 600; font-size: 14px;">🔔 6. New Payment Received (Event Partner Review)</a>'
                 .'<a href="/email-previews/payment-verified" style="display: block; padding: 14px 18px; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; text-decoration: none; color: #047857; font-weight: 600; font-size: 14px;">✅ 7. Payment Verified (Customer Confirmation)</a>'
                 .'<a href="/email-previews/payment-rejected" style="display: block; padding: 14px 18px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; text-decoration: none; color: #DC2626; font-weight: 600; font-size: 14px;">⚠️ 8. Payment Declined / Rejected (with Rejection Reason)</a>'
                 .'</div>'

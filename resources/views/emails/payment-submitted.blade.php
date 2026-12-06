@@ -8,7 +8,7 @@
 @php
     $isCustomer = ($recipientType ?? 'customer') === 'customer';
     $customerName = $payment->customer->name ?? 'Valued Customer';
-    $supplierName = $payment->supplier->name ?? 'Supplier';
+    $supplierName = $payment->supplier->name ?? 'Event Partner';
     $booking = $payment->booking;
     $ref = $booking->booking_reference ?? ('#BK-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT));
     $paymentAmount = '₱' . number_format($payment->amount, 2);

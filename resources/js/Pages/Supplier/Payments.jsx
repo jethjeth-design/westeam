@@ -125,7 +125,7 @@ export default function Payments({
 
     return (
         <DashboardLayout>
-            <Head title="Supplier Payment Management - Westeam" />
+            <Head title="Event Partner Payment Management - Westeam" />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-10">
                 {/* Header */}
@@ -435,7 +435,12 @@ export default function Payments({
                                                         {itemName}
                                                     </div>
                                                     <div className="text-[10px] text-warmgray capitalize">
-                                                        {booking?.booking_type ? booking.booking_type.replace('_', ' ') : 'Booking'}
+                                                        {({
+                                                            service: 'Service',
+                                                            supplier_package: 'Event Partner Package',
+                                                            team_package: 'Team Package',
+                                                            multi_supplier: 'Multi-Partner',
+                                                        }[booking?.booking_type] || (booking?.booking_type ? booking.booking_type.replace('_', ' ') : 'Booking'))}
                                                     </div>
                                                 </td>
 
@@ -598,7 +603,7 @@ export default function Payments({
                                 </div>
                                 {selectedPayment.status === 'verified' && (
                                     <p className="text-xs mt-1">
-                                        Verified on {new Date(selectedPayment.verified_at).toLocaleString()} by {selectedPayment.verifier?.name || 'Supplier'}
+                                        Verified on {new Date(selectedPayment.verified_at).toLocaleString()} by {selectedPayment.verifier?.name || 'Event Partner'}
                                     </p>
                                 )}
                                 {selectedPayment.status === 'rejected' && (

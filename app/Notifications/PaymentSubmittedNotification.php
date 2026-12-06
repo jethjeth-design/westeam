@@ -56,7 +56,7 @@ class PaymentSubmittedNotification extends Notification
         if ($this->recipientType === 'customer') {
             return [
                 'title' => "Payment Submitted for {$ref}",
-                'message' => "Your payment of {$amountFormatted} is waiting for supplier verification.",
+                'message' => "Your payment of {$amountFormatted} is waiting for event partner verification.",
                 'action_url' => route('customer.bookings.show', $booking->id),
                 'category' => 'payment',
                 'type' => 'payment_submitted',

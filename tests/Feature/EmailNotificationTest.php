@@ -142,7 +142,7 @@ test('BookingStatusUpdatedNotification renders accepted, rejected, and cancelled
 
     expect($rejectedHtml)->toContain('Declined')
         ->toContain('Fully booked on December 15th.')
-        ->toContain('Find Alternative Suppliers');
+        ->toContain('Find Alternative Event Partners');
 
     // 3. Cancelled
     $cancelledNotification = new BookingStatusUpdatedNotification(

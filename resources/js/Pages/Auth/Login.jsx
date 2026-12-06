@@ -171,7 +171,7 @@ export default function Login({ status, canResetPassword, bookingPackage = null,
                                 href={route('supplier.register')}
                                 className="font-medium text-[#C58B38] transition-colors hover:text-[#A87520] hover:underline"
                             >
-                                Register as Supplier
+                                Register as Event Partner
                             </Link>
                         </>
                     )}

@@ -33,7 +33,7 @@ export default function PaymentSettings({ settings }) {
 
     return (
         <DashboardLayout>
-            <Head title="GCash Payment Settings - Supplier Portal" />
+            <Head title="GCash Payment Settings - Event Partner Portal" />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-10">
                 {/* Header */}
@@ -70,7 +70,7 @@ export default function PaymentSettings({ settings }) {
                         <form onSubmit={handleSubmit} className="rounded-3xl border border-warmbeige bg-white p-6 sm:p-8 shadow-xs space-y-6">
                             <div className="border-b border-champagne pb-4">
                                 <h2 className="text-lg font-extrabold text-softcharcoal">
-                                    Supplier GCash Account Information
+                                    Event Partner GCash Account Information
                                 </h2>
                                 <p className="text-xs text-warmgray mt-0.5">
                                     Customers will see this information and scan your QR code when submitting booking payments.
@@ -277,7 +277,7 @@ export default function PaymentSettings({ settings }) {
                                         <span className="font-extrabold text-sm tracking-wide">GCash</span>
                                     </div>
                                     <span className="text-[10px] bg-white/20 backdrop-blur-xs font-bold px-2 py-0.5 rounded-full">
-                                        Official Supplier QR
+                                        Official Event Partner QR
                                     </span>
                                 </div>
 
@@ -338,7 +338,7 @@ export default function PaymentSettings({ settings }) {
                             {data.instructions && (
                                 <div className="mt-3 rounded-xl border border-warmbeige bg-white p-3">
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-warmgray block mb-1">
-                                        Supplier Note to Customer:
+                                        Event Partner Note to Customer:
                                     </span>
                                     <p className="text-xs text-softcharcoal italic">
                                         "{data.instructions}"

@@ -209,7 +209,7 @@ export default function SupplierReviewsSummary({
                     </h3>
                     <p className="mt-1 max-w-sm text-xs text-warmgray">
                         {totalCount === 0
-                            ? 'Verified customer ratings and reviews will appear here once clients complete bookings with this supplier.'
+                            ? 'Verified customer ratings and reviews will appear here once clients complete bookings with this event partner.'
                             : 'Try selecting a different star filter to view other feedback.'}
                     </p>
                     {selectedStarFilter !== 'all' && (

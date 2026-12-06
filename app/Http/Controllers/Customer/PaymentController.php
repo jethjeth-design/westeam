@@ -104,7 +104,7 @@ class PaymentController extends Controller
 
         if (! $supplier) {
             return redirect()->route('customer.bookings.show', $booking->id)
-                ->with('error', 'Supplier information could not be determined for this payment.');
+                ->with('error', 'Event partner information could not be determined for this payment.');
         }
 
         // Fetch supplier payment settings (active GCash)

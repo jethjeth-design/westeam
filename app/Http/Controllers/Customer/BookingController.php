@@ -10,9 +10,7 @@ use App\Models\Service;
 use App\Models\SupplierUnavailability;
 use App\Models\Team;
 use App\Models\User;
-use App\Notifications\BookingStatusUpdatedNotification;
-use App\Notifications\BookingSubmittedNotification;
-use App\Notifications\TeamBookingNotification;
+use App\Services\BookingEmailService;
 use App\Services\GoogleCalendarService;
 use App\Services\NotificationService;
 use Carbon\Carbon;
@@ -206,7 +204,7 @@ class BookingController extends Controller
             if ($unavailability) {
                 $reasonText = $unavailability->reason ? " ({$unavailability->reason})" : '';
                 throw ValidationException::withMessages([
-                    'event_date' => "Supplier '{$supplier->name}' is marked as unavailable on {$eventDate}{$reasonText}. Please select a different date.",
+                    'event_date' => "Event Partner '{$supplier->name}' is marked as unavailable on {$eventDate}{$reasonText}. Please select a different date.",
                 ]);
             }
 
@@ -221,7 +219,7 @@ class BookingController extends Controller
 
             if ($hasExistingBooking) {
                 throw ValidationException::withMessages([
-                    'event_date' => "Supplier '{$supplier->name}' already has a confirmed event on {$eventDate}. Overlapping bookings are not allowed.",
+                    'event_date' => "Event Partner '{$supplier->name}' already has a confirmed event on {$eventDate}. Overlapping bookings are not allowed.",
                 ]);
             }
         }
@@ -267,7 +265,7 @@ class BookingController extends Controller
             ]);
 
             foreach ($validated['items'] as $itemData) {
-                $bookingItem = $booking->items()->create([
+                $booking->items()->create([
                     'supplier_id' => $itemData['supplier_id'],
                     'item_type' => $itemData['item_type'],
                     'item_id' => $itemData['item_id'] ?? null,
@@ -275,46 +273,44 @@ class BookingController extends Controller
                     'unit_price' => $itemData['unit_price'],
                     'status' => 'pending',
                 ]);
-
-                // Notify supplier
-                $supplier = User::find($itemData['supplier_id']);
-                if ($supplier) {
-                    try {
-                        $supplier->notify(new BookingSubmittedNotification($booking, $bookingItem, 'supplier'));
-                    } catch (\Throwable $e) {
-                        // Log silently if mailer is not configured in local environment
-                        logger()->error('Booking notification mail failed: '.$e->getMessage());
-                    }
-                }
             }
-
-            // If Team package, notify team coordinator
-            if ($bookingType === 'team_package' && ! empty($teamId)) {
-                $team = Team::with('coordinator')->find($teamId);
-                if ($team && $team->coordinator && $team->coordinator->id !== $request->user()->id) {
-                    try {
-                        $team->coordinator->notify(new TeamBookingNotification($booking, 'coordinator'));
-                    } catch (\Throwable $e) {
-                        logger()->error('Coordinator notification mail failed: '.$e->getMessage());
-                    }
-                }
-            }
-
-            // Notify Customer confirmation
-            try {
-                $request->user()->notify(new BookingSubmittedNotification($booking, null, 'customer'));
-            } catch (\Throwable $e) {
-                logger()->error('Customer confirmation mail failed: '.$e->getMessage());
-            }
-
-            // Notify Admin of important booking activity
-            NotificationService::notifyAdminBookingActivity(
-                $booking,
-                "New booking request submitted by {$request->user()->name}"
-            );
 
             return $booking;
         });
+
+        // Trigger email and database notifications only after the booking transaction has committed.
+        $booking->load([
+            'customer',
+            'items.supplier.supplierProfile',
+            'team.coordinator.supplierProfile',
+        ]);
+
+        app(BookingEmailService::class)->sendBookingCreatedEmails($booking);
+
+        // Separate in-app database notifications (deduplicated per supplier / coordinator).
+        $notifiedSupplierIds = [];
+        foreach ($booking->items->groupBy('supplier_id') as $supplierId => $supplierItems) {
+            $supplier = $supplierItems->first()?->supplier;
+            if ($supplier) {
+                NotificationService::notifySupplierBookingRequest($booking, $supplier, $supplierItems->first());
+                $notifiedSupplierIds[] = (int) $supplier->id;
+            }
+        }
+
+        if (
+            $booking->booking_type === 'team_package'
+            && $booking->team?->coordinator
+            && $booking->team->coordinator->id !== $request->user()->id
+            && ! in_array((int) $booking->team->coordinator->id, $notifiedSupplierIds, true)
+        ) {
+            NotificationService::notifySupplierBookingRequest($booking, $booking->team->coordinator, $booking->items->first());
+        }
+
+        NotificationService::notifyCustomerBookingSubmitted($booking);
+        NotificationService::notifyAdminBookingActivity(
+            $booking,
+            "New booking request submitted by {$request->user()->name}"
+        );
 
         return redirect()->route('customer.bookings.index')
             ->with('success', 'Your booking request has been successfully submitted!');
@@ -366,29 +362,32 @@ class BookingController extends Controller
         DB::transaction(function () use ($booking) {
             $booking->update(['overall_status' => 'cancelled']);
             $booking->items()->update(['status' => 'cancelled']);
-
-            // Notify suppliers & clean up Google Calendar events
-            $calendarService = app(GoogleCalendarService::class);
-            foreach ($booking->items as $item) {
-                if ($item->supplier) {
-                    try {
-                        $item->supplier->notify(new BookingStatusUpdatedNotification($booking, $item, 'cancelled'));
-                    } catch (\Throwable $e) {
-                        logger()->error('Cancellation notice error: '.$e->getMessage());
-                    }
-                }
-
-                try {
-                    $calendarService->removeBookingItem($item);
-                } catch (\Throwable $e) {
-                    logger()->error('Calendar event removal error: '.$e->getMessage());
-                }
-            }
-
-            // Customer confirmation & Admin activity
-            NotificationService::notifyCustomerBookingCancelled($booking);
-            NotificationService::notifyAdminBookingActivity($booking, "Booking cancelled by {$request->user()->name}");
         });
+
+        $booking->load(['customer', 'items.supplier.supplierProfile']);
+
+        // Send cancellation emails separately after commit.
+        app(BookingEmailService::class)->sendBookingCancelledEmails($booking);
+
+        // Database notifications & Google Calendar cleanup.
+        $calendarService = app(GoogleCalendarService::class);
+        foreach ($booking->items->groupBy('supplier_id') as $supplierItems) {
+            $supplier = $supplierItems->first()?->supplier;
+            if ($supplier) {
+                NotificationService::notifySupplierBookingCancelled($booking, $supplier);
+            }
+        }
+
+        foreach ($booking->items as $item) {
+            try {
+                $calendarService->removeBookingItem($item);
+            } catch (\Throwable $e) {
+                logger()->error('Calendar event removal error: '.$e->getMessage());
+            }
+        }
+
+        NotificationService::notifyCustomerBookingCancelled($booking);
+        NotificationService::notifyAdminBookingActivity($booking, "Booking cancelled by {$request->user()->name}");
 
         return back()->with('success', 'Booking has been cancelled.');
     }

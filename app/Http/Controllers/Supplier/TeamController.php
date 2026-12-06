@@ -76,7 +76,7 @@ class TeamController extends Controller
         ]);
 
         return redirect()->route('supplier.teams.show', $team->id)
-            ->with('success', 'Team created successfully! You can now invite other registered suppliers.');
+            ->with('success', 'Team created successfully! You can now invite other registered event partners.');
     }
 
     /**
@@ -210,7 +210,7 @@ class TeamController extends Controller
                 return back()->with('success', 'Invitation re-sent successfully!');
             }
 
-            return back()->with('error', 'Supplier is already in this team.');
+            return back()->with('error', 'Event partner is already in this team.');
         }
 
         TeamMember::create([
@@ -232,7 +232,7 @@ class TeamController extends Controller
             );
         }
 
-        return back()->with('success', 'Supplier invited successfully!');
+        return back()->with('success', 'Event partner invited successfully!');
     }
 
     /**

@@ -69,7 +69,7 @@ export default function Index({ notifications, counts, filters = {} }) {
         { key: 'payment', label: 'Payments', icon: '💳' },
         { key: 'message', label: 'Messages', icon: '💬' },
         { key: 'review', label: 'Reviews', icon: '⭐' },
-        { key: 'supplier', label: 'Suppliers', icon: '🏢' },
+        { key: 'supplier', label: 'Event Partners', icon: '🏢' },
         { key: 'team', label: 'Teams', icon: '👥' },
         { key: 'customer', label: 'Customers', icon: '👤' },
         { key: 'system', label: 'System', icon: '🛡️' },
@@ -86,7 +86,7 @@ export default function Index({ notifications, counts, filters = {} }) {
             case 'review':
                 return { bg: 'bg-amber-50 text-amber-700 border-amber-200', icon: '⭐', label: 'Review' };
             case 'supplier':
-                return { bg: 'bg-purple-50 text-purple-700 border-purple-200', icon: '🏢', label: 'Supplier' };
+                return { bg: 'bg-purple-50 text-purple-700 border-purple-200', icon: '🏢', label: 'Event Partner' };
             case 'team':
                 return { bg: 'bg-rose-50 text-rose-700 border-rose-200', icon: '👥', label: 'Team' };
             case 'customer':
@@ -101,7 +101,7 @@ export default function Index({ notifications, counts, filters = {} }) {
             case 'admin':
                 return '🛡️ Admin Portal';
             case 'supplier':
-                return '💼 Supplier Portal';
+                return '💼 Event Partner Portal';
             case 'customer':
                 return '🎉 Customer Portal';
             default:

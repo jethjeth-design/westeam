@@ -15,7 +15,7 @@ export default function HomepageIndex({ banners = [], sections = [], settings = 
         badge: 'Your Perfect Event Starts Here',
         image: null,
         image_url: '',
-        button_text: 'Explore Suppliers',
+        button_text: 'Explore Event Partners',
         button_url: '/suppliers',
         secondary_button_text: 'View Packages',
         secondary_button_url: '/packages',
@@ -26,14 +26,14 @@ export default function HomepageIndex({ banners = [], sections = [], settings = 
 
     // Form for Content & Settings
     const settingsForm = useForm({
-        site_title: settings.site_title || 'Event & Wedding Supplier Management',
+        site_title: settings.site_title || 'Event & Wedding Partner Management',
         site_tagline: settings.site_tagline || 'Your Special Moments, Our Priority',
         promo_heading: settings.promo_heading || 'Make Your Event More Special',
         promo_description: settings.promo_description || 'From weddings to birthdays, debuts, corporate events, and intimate milestones, our verified partners bring the expertise and passion to make every detail unforgettable.',
         promo_background_image: settings.promo_background_image || 'https://images.unsplash.com/photo-1544077960-604201fe74bc?auto=format&fit=crop&w=2000&q=80',
         promo_button_text: settings.promo_button_text || 'Browse Packages',
         promo_button_url: settings.promo_button_url || '/packages',
-        hero_button_text: settings.hero_button_text || 'Explore Suppliers',
+        hero_button_text: settings.hero_button_text || 'Explore Event Partners',
         hero_button_url: settings.hero_button_url || '/suppliers',
         hero_secondary_button_text: settings.hero_secondary_button_text || 'View Packages',
         hero_secondary_button_url: settings.hero_secondary_button_url || '/packages',
@@ -48,7 +48,7 @@ export default function HomepageIndex({ banners = [], sections = [], settings = 
             badge: 'Your Perfect Event Starts Here',
             image: null,
             image_url: '',
-            button_text: 'Explore Suppliers',
+            button_text: 'Explore Event Partners',
             button_url: '/suppliers',
             secondary_button_text: 'View Packages',
             secondary_button_url: '/packages',
@@ -524,7 +524,7 @@ export default function HomepageIndex({ banners = [], sections = [], settings = 
                                     required
                                     value={bannerForm.data.title}
                                     onChange={(e) => bannerForm.setData('title', e.target.value)}
-                                    placeholder="e.g. Find the Best Suppliers for Your Special Moments"
+                                    placeholder="e.g. Find the Best Event Partners for Your Special Moments"
                                     className="w-full py-2 px-3 rounded-xl border border-warmbeige focus:ring-2 focus:ring-[#C99632] outline-none"
                                 />
                             </div>

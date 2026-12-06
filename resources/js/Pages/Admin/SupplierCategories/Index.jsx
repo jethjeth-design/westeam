@@ -188,7 +188,7 @@ export default function Index({ categories = [] }) {
     return (
         <DashboardLayout>
 
-            <Head title="Supplier Categories" />
+            <Head title="Event Partner Categories" />
 
             <div className="p-6">
 
@@ -200,11 +200,11 @@ export default function Index({ categories = [] }) {
 
                     <div>
                         <h1 className="text-3xl font-bold text-softcharcoal">
-                            Supplier Categories
+                            Event Partner Categories
                         </h1>
 
                         <p className="mt-1 text-sm text-warmgray">
-                            Manage the categories available to suppliers.
+                            Manage the categories available to event partners.
                         </p>
                     </div>
 
@@ -217,7 +217,7 @@ export default function Index({ categories = [] }) {
                             +
                         </span>
 
-                        Add Supplier Category
+                        Add Event Partner Category
                     </button>
 
                 </div>
@@ -239,7 +239,7 @@ export default function Index({ categories = [] }) {
 
                             <div>
                                 <h2 className="text-base font-semibold text-softcharcoal">
-                                    All Supplier Categories
+                                    All Event Partner Categories
                                 </h2>
 
                                 <p className="mt-1 text-xs text-warmgray">
@@ -300,7 +300,7 @@ export default function Index({ categories = [] }) {
                                         </th>
 
                                         <th className="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider text-warmgray">
-                                            Suppliers
+                                            Event Partners
                                         </th>
 
                                         <th className="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider text-warmgray">
@@ -483,7 +483,7 @@ export default function Index({ categories = [] }) {
 
                                 {search
                                     ? 'No categories found'
-                                    : 'No supplier categories yet'}
+                                    : 'No event partner categories yet'}
 
                             </h2>
 
@@ -491,7 +491,7 @@ export default function Index({ categories = [] }) {
 
                                 {search
                                     ? 'Try searching with a different category name.'
-                                    : 'Create your first supplier category to organize your suppliers.'}
+                                    : 'Create your first event partner category to organize your event partners.'}
 
                             </p>
 
@@ -502,7 +502,7 @@ export default function Index({ categories = [] }) {
                                     onClick={openAddModal}
                                     className="mt-6 rounded-xl bg-champagnegold px-5 py-3 text-sm font-semibold text-white transition hover:bg-darkgold"
                                 >
-                                    + Add Supplier Category
+                                    + Add Event Partner Category
                                 </button>
 
                             )}
@@ -547,16 +547,16 @@ export default function Index({ categories = [] }) {
                                 <h2 className="text-xl font-bold text-softcharcoal">
 
                                     {editingCategory
-                                        ? 'Edit Supplier Category'
-                                        : 'Add Supplier Category'}
+                                        ? 'Edit Event Partner Category'
+                                        : 'Add Event Partner Category'}
 
                                 </h2>
 
                                 <p className="mt-1 text-sm text-warmgray">
 
                                     {editingCategory
-                                        ? 'Update the supplier category information.'
-                                        : 'Create a new category for suppliers.'}
+                                        ? 'Update the event partner category information.'
+                                        : 'Create a new category for event partners.'}
 
                                 </p>
 
@@ -637,7 +637,7 @@ export default function Index({ categories = [] }) {
                                                 e.target.value
                                             )
                                         }
-                                        placeholder="Describe the type of supplier..."
+                                        placeholder="Describe the type of event partner..."
                                         className="w-full resize-none rounded-xl border-warmbeige px-4 py-3 shadow-sm focus:border-champagnegold focus:ring-champagnegold"
                                     />
 
@@ -678,7 +678,7 @@ export default function Index({ categories = [] }) {
 
                                             <p className="mt-1 text-xs text-warmgray">
                                                 Active categories can be
-                                                selected by suppliers.
+                                                selected by event partners.
                                             </p>
 
                                         </div>
@@ -756,7 +756,7 @@ export default function Index({ categories = [] }) {
                             </div>
 
                             <h2 className="mt-5 text-xl font-bold text-softcharcoal">
-                                Delete Supplier Category?
+                                Delete Event Partner Category?
                             </h2>
 
                             <p className="mt-2 text-sm leading-6 text-warmgray">
@@ -782,7 +782,7 @@ export default function Index({ categories = [] }) {
                                         {
                                             deletingCategory.suppliers_count
                                         }{' '}
-                                        supplier(s) are assigned to this
+                                        event partner(s) are assigned to this
                                         category. The category cannot be
                                         deleted until they are reassigned.
                                     </p>

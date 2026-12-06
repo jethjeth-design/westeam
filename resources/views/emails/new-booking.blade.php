@@ -1,6 +1,6 @@
 @extends('emails.layouts.master', [
     'subject' => $subject ?? 'New Booking Request',
-    'headerCategory' => ($recipientType ?? 'supplier') === 'customer' ? 'Booking Confirmation' : 'Booking Notification',
+    'headerCategory' => ($recipientType ?? 'supplier') === 'customer' ? 'Booking Request Confirmation' : 'Booking Notification',
     'headerDate' => now()->format('F j, Y')
 ])
 
@@ -8,8 +8,9 @@
 @php
     $isCustomer = ($recipientType ?? 'supplier') === 'customer';
     $isCoordinator = ($recipientType ?? 'supplier') === 'coordinator';
-    
+
     $customerName = $booking->customer->name ?? 'Valued Customer';
+    $customerEmail = $booking->customer->email ?? null;
     $location = $booking->event_location ?? 'To be announced';
     $eventType = $booking->event_name ?? 'Special Celebration';
     $guestCount = $booking->guest_count ? number_format($booking->guest_count).' Guests' : 'Not specified';
@@ -17,7 +18,28 @@
     if (!empty($booking->event_time)) {
         $eventDate .= ' • ' . $booking->event_time;
     }
-    $totalAmount = '₱' . number_format($booking->total_amount, 2);
+
+    $itemsList = isset($supplierItems) && count($supplierItems) > 0
+        ? collect($supplierItems)
+        : (isset($bookingItem) && $bookingItem ? collect([$bookingItem]) : ($booking->items ?? collect()));
+
+    $supplierNames = $itemsList
+        ->map(fn ($it) => $it->supplier?->supplierProfile?->business_name ?? $it->supplier?->name)
+        ->filter()
+        ->unique()
+        ->values();
+
+    if ($supplierNames->isEmpty() && $booking->team?->coordinator) {
+        $supplierNames = collect([
+            $booking->team->coordinator->supplierProfile?->business_name ?? $booking->team->coordinator->name
+        ]);
+    }
+
+    $partnerDisplay = $supplierNames->isNotEmpty() ? $supplierNames->implode(', ') : 'Event Partner';
+    $displayAmountValue = (!$isCustomer && $itemsList->isNotEmpty())
+        ? (float) $itemsList->sum('unit_price')
+        : (float) $booking->total_amount;
+    $totalAmount = '₱' . number_format($displayAmountValue, 2);
     $specialRequests = $booking->special_requests ?? null;
     $ref = $booking->booking_reference ?? ('#BK-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT));
 @endphp
@@ -52,11 +74,11 @@
                         </div>
                         <div style="font-size: 13.5px; color: #586071; line-height: 1.5; margin-top: 6px;">
                             @if($isCustomer)
-                                Your booking request has been submitted successfully. Please review the details below while waiting for supplier confirmation.
+                                Your booking request has been successfully submitted and is currently <strong>waiting for supplier approval</strong>. You will receive another email once the event partner responds.
                             @elseif($isCoordinator)
-                                You have received a new <strong>Team Package</strong> reservation. Please review the booking items and coordinate with your team.
+                                You have received a new <strong>Team Package</strong> booking request. Please review the booking details below and respond in your supplier dashboard.
                             @else
-                                You have received a new booking request. Please review the event details below and respond at your earliest convenience.
+                                You have received a new booking request. Please review the customer and event details below and respond in your supplier dashboard.
                             @endif
                         </div>
                     </td>
@@ -70,13 +92,13 @@
                 <tr>
                     <td>
                         <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase; letter-spacing: 0.5px;">
-                            Booking ID
+                            Booking Reference
                         </div>
                         <div style="font-size: 16px; font-weight: 800; color: #C09D62; margin-top: 2px; font-family: monospace; letter-spacing: 0.5px;">
                             {{ $ref }}
                         </div>
                         <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 10px;">
-                            Status
+                            Booking Status
                         </div>
                         <div style="margin-top: 3px;">
                             @include('emails.components.status-badge', ['status' => $booking->overall_status ?? 'pending'])
@@ -95,20 +117,34 @@
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 20px;">
     <tr>
-        <!-- Row 1: Left (Customer / Supplier) | Right (Location) -->
+        <!-- Row 1: Left (Customer or Supplier/Event Partner) | Right (Location) -->
         <td width="50%" valign="top" class="details-cell" style="padding-right: 12px; padding-bottom: 14px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                     <td width="28" valign="top" style="padding-right: 8px;">
-                        <span style="font-size: 16px; color: #C09D62;">👤</span>
+                        <span style="font-size: 16px; color: #C09D62;">{{ $isCustomer ? '🏢' : '👤' }}</span>
                     </td>
                     <td valign="top">
-                        <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase; letter-spacing: 0.3px;">
-                            {{ $isCustomer ? 'Booked By' : 'Customer Name' }}
-                        </div>
-                        <div style="font-size: 13.5px; font-weight: 700; color: #2D3142; margin-top: 2px;">
-                            {{ $customerName }}
-                        </div>
+                        @if($isCustomer)
+                            <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase; letter-spacing: 0.3px;">
+                                Supplier / Event Partner
+                            </div>
+                            <div style="font-size: 13.5px; font-weight: 700; color: #2D3142; margin-top: 2px;">
+                                {{ $partnerDisplay }}
+                            </div>
+                        @else
+                            <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase; letter-spacing: 0.3px;">
+                                Customer Name & Email
+                            </div>
+                            <div style="font-size: 13.5px; font-weight: 700; color: #2D3142; margin-top: 2px;">
+                                {{ $customerName }}
+                            </div>
+                            @if($customerEmail)
+                            <div style="font-size: 12px; color: #586071; margin-top: 2px; word-break: break-all;">
+                                {{ $customerEmail }}
+                            </div>
+                            @endif
+                        @endif
                     </td>
                 </tr>
             </table>
@@ -182,7 +218,7 @@
                     </td>
                     <td valign="top">
                         <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase; letter-spacing: 0.3px;">
-                            Event Schedule
+                            Event Date & Schedule
                         </div>
                         <div style="font-size: 13.5px; font-weight: 700; color: #2D3142; margin-top: 2px;">
                             {{ $eventDate }}
@@ -200,7 +236,7 @@
                     </td>
                     <td valign="top">
                         <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase; letter-spacing: 0.3px;">
-                            Total Amount
+                            Booking Amount
                         </div>
                         <div style="font-size: 15px; font-weight: 800; color: #1E232F; margin-top: 2px;">
                             {{ $totalAmount }}
@@ -212,18 +248,47 @@
     </tr>
 </table>
 
-<!-- ITEM DETAILS IF PROVIDED -->
-@if(isset($bookingItem) && $bookingItem)
+<!-- SELECTED SERVICE / PACKAGE DETAILS -->
+@if($itemsList->isNotEmpty())
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 20px; background-color: #FAF8F5; border: 1px solid #EFEAE2; border-radius: 10px; padding: 12px 16px;">
     <tr>
-        <td valign="middle">
-            <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase;">Requested Package / Service</div>
-            <div style="font-size: 13.5px; font-weight: 700; color: #1E232F; margin-top: 2px;">
-                {{ $bookingItem->item_name }}
+        <td colspan="2" style="padding-bottom: 6px;">
+            <div style="font-size: 11px; font-weight: 700; color: #8F95A3; text-transform: uppercase; letter-spacing: 0.4px;">
+                Selected Package / Service
             </div>
         </td>
-        <td valign="middle" align="right" style="font-size: 14px; font-weight: 800; color: #C09D62;">
-            ₱{{ number_format($bookingItem->unit_price, 2) }}
+    </tr>
+    @foreach($itemsList as $item)
+    <tr>
+        <td valign="middle" style="padding: 4px 0;">
+            <div style="font-size: 13.5px; font-weight: 700; color: #1E232F;">
+                {{ $item->item_name }}
+            </div>
+            @if($isCustomer && ($item->supplier?->supplierProfile?->business_name || $item->supplier?->name))
+            <div style="font-size: 12px; color: #64748B; margin-top: 1px;">
+                Event Partner: {{ $item->supplier?->supplierProfile?->business_name ?? $item->supplier?->name }}
+            </div>
+            @endif
+        </td>
+        <td valign="middle" align="right" style="padding: 4px 0; font-size: 14px; font-weight: 800; color: #C09D62; white-space: nowrap;">
+            ₱{{ number_format((float) $item->unit_price, 2) }}
+        </td>
+    </tr>
+    @endforeach
+</table>
+@endif
+
+@if($isCustomer)
+<!-- PENDING APPROVAL NOTICE -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 20px; background-color: #FFFBEB; border: 1px solid #FDE68A; border-radius: 12px; padding: 14px 18px;">
+    <tr>
+        <td valign="top">
+            <div style="font-size: 12px; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 0.5px;">
+                ⏳ Waiting for Supplier Approval
+            </div>
+            <div style="font-size: 13px; color: #78350F; line-height: 1.5; margin-top: 4px;">
+                Your booking is currently <strong>Pending</strong>. Once {{ $partnerDisplay }} reviews and accepts your request, you will receive an acceptance email with downpayment instructions to confirm your reservation.
+            </div>
         </td>
     </tr>
 </table>
@@ -264,36 +329,45 @@
         <td align="center" style="text-align: center;">
             @if(!$isCustomer)
                 <!-- Supplier Actions -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto 12px auto;">
+                    <tr>
+                        <td align="center">
+                            <a href="{{ $actionUrl ?? route('supplier.bookings.index') }}" class="btn-gold" style="background-color: #C09D62; color: #FFFFFF; border-radius: 8px; padding: 13px 32px; font-weight: 700; font-size: 14px; display: inline-block; text-decoration: none;">
+                                View Booking in Supplier Dashboard →
+                            </a>
+                        </td>
+                    </tr>
+                </table>
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
                     <tr>
                         <td align="center" style="padding: 0 6px;">
-                            <a href="{{ $actionUrl ?? url('/supplier/bookings') }}" class="btn-primary" style="background-color: #4E6E58; color: #FFFFFF; border-radius: 8px; padding: 13px 28px; font-weight: 700; font-size: 14px; display: inline-block; text-decoration: none;">
+                            <a href="{{ $actionUrl ?? route('supplier.bookings.index') }}" class="btn-primary" style="background-color: #4E6E58; color: #FFFFFF; border-radius: 8px; padding: 11px 22px; font-weight: 700; font-size: 13px; display: inline-block; text-decoration: none;">
                                 ✓ Accept Booking
                             </a>
                         </td>
                         <td align="center" style="padding: 0 6px;">
-                            <a href="{{ $actionUrl ?? url('/supplier/bookings') }}" class="btn-secondary" style="background-color: #FFFFFF; color: #D9534F; border: 1px solid #E89E9B; border-radius: 8px; padding: 12px 24px; font-weight: 700; font-size: 14px; display: inline-block; text-decoration: none;">
+                            <a href="{{ $actionUrl ?? route('supplier.bookings.index') }}" class="btn-secondary" style="background-color: #FFFFFF; color: #D9534F; border: 1px solid #E89E9B; border-radius: 8px; padding: 10px 20px; font-weight: 700; font-size: 13px; display: inline-block; text-decoration: none;">
                                 ✕ Decline Booking
                             </a>
                         </td>
                     </tr>
                 </table>
                 <div style="font-size: 11.5px; color: #8F95A3; margin-top: 10px; font-weight: 500;">
-                    Please respond within 3 business days to secure this event.
+                    Please respond in your supplier dashboard to confirm or decline this booking request.
                 </div>
             @else
                 <!-- Customer Action -->
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
                     <tr>
                         <td align="center">
-                            <a href="{{ $actionUrl ?? url('/customer/bookings') }}" class="btn-gold" style="background-color: #C09D62; color: #FFFFFF; border-radius: 8px; padding: 13px 32px; font-weight: 700; font-size: 14px; display: inline-block; text-decoration: none;">
+                            <a href="{{ $actionUrl ?? route('customer.bookings.index') }}" class="btn-gold" style="background-color: #C09D62; color: #FFFFFF; border-radius: 8px; padding: 13px 32px; font-weight: 700; font-size: 14px; display: inline-block; text-decoration: none;">
                                 View Booking Details →
                             </a>
                         </td>
                     </tr>
                 </table>
                 <div style="font-size: 11.5px; color: #8F95A3; margin-top: 10px;">
-                    Track status updates in real-time in your customer portal.
+                    Track approval and payment updates in real-time in your customer dashboard.
                 </div>
             @endif
         </td>

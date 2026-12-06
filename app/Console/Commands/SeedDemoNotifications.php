@@ -21,7 +21,7 @@ class SeedDemoNotifications extends Command
      *
      * @var string
      */
-    protected $description = 'Seed comprehensive sample notifications for Admin, Supplier, and Customer roles';
+    protected $description = 'Seed comprehensive sample notifications for Admin, Event Partner, and Customer roles';
 
     /**
      * Execute the console command.
@@ -47,8 +47,8 @@ class SeedDemoNotifications extends Command
             // New supplier registration
             NotificationService::send(
                 recipients: $admin,
-                title: 'New Supplier Registered',
-                message: 'Grand Ballroom & Catering Inc. registered as a supplier and requires credentials verification.',
+                title: 'New Event Partner Registered',
+                message: 'Grand Ballroom & Catering Inc. registered as an event partner and requires credentials verification.',
                 actionUrl: route('admin.suppliers.index'),
                 category: 'supplier',
                 type: 'admin_new_supplier',
@@ -60,7 +60,7 @@ class SeedDemoNotifications extends Command
             // Supplier profile updated
             NotificationService::send(
                 recipients: $admin,
-                title: 'Supplier Profile Updated',
+                title: 'Event Partner Profile Updated',
                 message: 'Starlight Photo & Studio updated their service areas and resubmitted for admin review.',
                 actionUrl: route('admin.suppliers.index'),
                 category: 'supplier',
@@ -111,7 +111,7 @@ class SeedDemoNotifications extends Command
         }
 
         // ── 2. SUPPLIER NOTIFICATIONS ─────────────────────────────────────────
-        $this->info("Seeding Supplier notifications (for {$suppliers->count()} suppliers)...");
+        $this->info("Seeding Event Partner notifications (for {$suppliers->count()} event partners)...");
         foreach ($suppliers as $supplier) {
             // New booking request
             NotificationService::send(
@@ -279,7 +279,7 @@ class SeedDemoNotifications extends Command
             NotificationService::send(
                 recipients: $customer,
                 title: "Payment Proof Submitted: {$ref}",
-                message: 'Your GCash receipt for ₱8,000.00 is submitted and awaiting supplier verification.',
+                message: 'Your GCash receipt for ₱8,000.00 is submitted and awaiting event partner verification.',
                 actionUrl: $customerBookingUrl,
                 category: 'payment',
                 type: 'customer_payment_submitted',
@@ -344,7 +344,7 @@ class SeedDemoNotifications extends Command
             NotificationService::send(
                 recipients: $customer,
                 title: 'Upcoming Event in 7 Days! ⏰',
-                message: "Your event 'Our Dream Wedding 2026' is in exactly one week! Check your itinerary with suppliers.",
+                message: "Your event 'Our Dream Wedding 2026' is in exactly one week! Check your itinerary with event partners.",
                 actionUrl: $customerBookingUrl,
                 category: 'booking',
                 type: 'upcoming_event_reminder',

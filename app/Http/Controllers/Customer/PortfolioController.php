@@ -214,7 +214,7 @@ class PortfolioController extends Controller
             ! $supplier->supplierProfile ||
             $supplier->supplierProfile->status !== 'approved',
             404,
-            'Supplier not found.'
+            'Event partner not found.'
         );
 
         /*

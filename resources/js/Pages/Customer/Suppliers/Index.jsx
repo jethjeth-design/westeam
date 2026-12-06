@@ -79,7 +79,7 @@ export default function Index({
 
     return (
         <DashboardLayout>
-            <Head title="Supplier Gallery & Directory - Westeam" />
+            <Head title="Event Partner Gallery & Directory - Westeam" />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-8">
                 {/* Hero Header */}
@@ -87,12 +87,12 @@ export default function Index({
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="inline-flex items-center rounded-md bg-champagne px-2.5 py-1 text-xs font-bold text-darkgold ring-1 ring-inset ring-indigo-700/10">
-                                🖼️ Supplier Gallery & Portfolios
+                                🖼️ Event Partner Gallery & Portfolios
                             </span>
                             <span className="text-xs text-warmgray">• Verified Event & Wedding Pros</span>
                         </div>
                         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-softcharcoal">
-                            Explore Portfolios & Verified Suppliers
+                            Explore Portfolios & Verified Event Partners
                         </h1>
                         <p className="mt-1 text-sm text-warmgray">
                             Browse verified wedding photographers, caterers, stylists, coordinators, and explore their published work.
@@ -112,7 +112,7 @@ export default function Index({
                                 type="text"
                                 value={search}
                                 onChange={(e) => handleSearch(e.target.value)}
-                                placeholder="Search suppliers by name, category, or location..."
+                                placeholder="Search event partners by name, category, or location..."
                                 className="w-full rounded-xl border border-warmbeige bg-ivory/50 py-2.5 pl-10 pr-4 text-xs text-softcharcoal outline-none transition focus:border-champagnegold focus:bg-white focus:ring-2 focus:ring-champagne"
                             />
                             {search && (
@@ -146,7 +146,7 @@ export default function Index({
 
                     {/* Active Supplier Counter */}
                     <span className="shrink-0 rounded-xl bg-champagne px-3 py-2 text-xs font-bold text-darkgold">
-                        {suppliers?.total || 0} Suppliers Found
+                        {suppliers?.total || 0} Event Partners Found
                     </span>
                 </div>
 
@@ -186,7 +186,7 @@ export default function Index({
                             const picture = getProfilePicture(profile);
                             const cover = getCoverPhoto(profile);
                             const previewImages = getPortfolioPreviewImages(profile);
-                            const businessName = profile.business_name || profile.user?.name || 'Event Supplier';
+                            const businessName = profile.business_name || profile.user?.name || 'Event Partner';
                             const supplierCategories = profile.categories || [];
                             const ratingStats = profile.rating_stats || { average: 0, count: 0 };
                             const fbUrl = profile.facebook_url || profile.facebook_page;
@@ -222,7 +222,7 @@ export default function Index({
                                         ) : (
                                             <div className="flex h-full w-full flex-col items-center justify-center text-warmgray bg-gradient-to-br from-champagne/60 via-purple-50 to-pink-50">
                                                 <span className="text-3xl">🏢</span>
-                                                <span className="mt-1 text-xs font-semibold text-warmgray">Verified Supplier</span>
+                                                <span className="mt-1 text-xs font-semibold text-warmgray">Verified Event Partner</span>
                                             </div>
                                         )}
 
@@ -279,7 +279,7 @@ export default function Index({
                                                         type="button"
                                                         onClick={() => router.post(route('messages.direct', profile.user_id))}
                                                         className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-champagne/80 px-3 py-1.5 text-xs font-bold text-darkgold transition hover:bg-champagnegold hover:text-white shadow-2xs"
-                                                        title="Message this supplier"
+                                                        title="Message this event partner"
                                                     >
                                                         <span>💬</span>
                                                         <span>Chat</span>
@@ -366,10 +366,10 @@ export default function Index({
                             🔍
                         </div>
                         <h3 className="mt-4 text-lg font-bold text-softcharcoal">
-                            No suppliers found
+                            No event partners found
                         </h3>
                         <p className="mt-1 max-w-sm text-xs text-warmgray">
-                            No verified suppliers match your current filter. Try resetting your search.
+                            No verified event partners match your current filter. Try resetting your search.
                         </p>
                         <button
                             onClick={clearFilters}

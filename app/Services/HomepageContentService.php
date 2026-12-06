@@ -123,7 +123,7 @@ class HomepageContentService
                 return [
                     'id' => $profile->id,
                     'user_id' => $profile->user_id,
-                    'business_name' => $profile->business_name ?: ($profile->user?->name ?? 'Supplier'),
+                    'business_name' => $profile->business_name ?: ($profile->user?->name ?? 'Event Partner'),
                     'category' => $profile->categories->pluck('name')->first() ?? 'Event Specialist',
                     'categories' => $profile->categories->pluck('name')->values()->all(),
                     'profile_picture_url' => $profile->profile_picture_url ?: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
@@ -168,7 +168,7 @@ class HomepageContentService
                 $isTeam = ! empty($pkg->team_id) && $pkg->team !== null;
                 $supplier = $pkg->supplier ?: $pkg->team?->coordinator;
                 $supplierProfile = $supplier?->supplierProfile;
-                $coordinatorName = $supplierProfile?->business_name ?: ($supplier?->name ?? 'Verified Supplier');
+                $coordinatorName = $supplierProfile?->business_name ?: ($supplier?->name ?? 'Verified Event Partner');
                 $supplierName = $isTeam
                     ? "{$pkg->team->name} ({$coordinatorName})"
                     : $coordinatorName;
@@ -239,7 +239,7 @@ class HomepageContentService
                     'location' => $item->location ?: 'Metro Manila',
                     'cover_image_url' => $coverUrl,
                     'images_count' => $item->images->count() ?: 1,
-                    'supplier_name' => $supplierProfile?->business_name ?? 'Featured Supplier',
+                    'supplier_name' => $supplierProfile?->business_name ?? 'Featured Event Partner',
                     'supplier_avatar' => $supplierProfile?->profile_picture_url,
                     'event_category_id' => $item->event_category_id,
                     'event_category' => $item->eventCategory?->name ?? 'Celebration',
@@ -267,7 +267,7 @@ class HomepageContentService
             ->map(function ($service, $index) {
                 $supplier = $service->supplier;
                 $profile = $supplier?->supplierProfile;
-                $supplierName = $profile?->business_name ?: ($supplier?->name ?? 'Verified Supplier');
+                $supplierName = $profile?->business_name ?: ($supplier?->name ?? 'Verified Event Partner');
 
                 $imageUrl = $service->image_path;
                 if ($imageUrl && ! Str::startsWith($imageUrl, ['http://', 'https://', '/storage', 'storage/'])) {
@@ -306,7 +306,7 @@ class HomepageContentService
         return [
             [
                 'icon' => 'shield-check',
-                'title' => 'Trusted Suppliers',
+                'title' => 'Trusted Event Partners',
                 'subtitle' => 'Verified & Professional',
             ],
             [

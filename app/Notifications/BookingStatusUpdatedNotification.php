@@ -22,14 +22,14 @@ class BookingStatusUpdatedNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        return ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
         $statusUpper = strtoupper($this->status);
         $subject = match ($this->status) {
-            'accepted' => "✓ Booking Confirmed: {$this->booking->event_name} - {$this->bookingItem->item_name}",
+            'accepted' => "✓ Booking Accepted: {$this->booking->event_name} - {$this->bookingItem->item_name}",
             'rejected' => "Booking Request Declined: {$this->booking->event_name} - {$this->bookingItem->item_name}",
             'cancelled' => "Booking Cancelled: {$this->booking->event_name} [{$this->booking->booking_reference}]",
             default => "Booking Status Update [{$statusUpper}]: {$this->booking->event_name}",
@@ -42,10 +42,16 @@ class BookingStatusUpdatedNotification extends Notification
             default => 'emails.booking-accepted',
         };
 
-        $actionUrl = match ($this->status) {
-            'rejected' => route('customer.suppliers.index'),
-            default => route('customer.bookings.show', ['booking' => $this->booking->id ?? 1]),
-        };
+        $actionUrl = route('customer.bookings.show', ['booking' => $this->booking->id ?? 1]);
+
+        $paymentSetting = $this->bookingItem->supplier?->paymentSetting;
+        $downpaymentPercentage = (int) ($paymentSetting?->downpayment_percentage ?? 20);
+        $payableAmount = (float) ($this->bookingItem->unit_price > 0
+            ? $this->bookingItem->unit_price
+            : ($this->booking->total_amount ?? 0));
+        $requiredDownpayment = $downpaymentPercentage > 0 && $payableAmount > 0
+            ? round($payableAmount * ($downpaymentPercentage / 100), 2)
+            : 0.0;
 
         return (new MailMessage)
             ->subject($subject)
@@ -53,6 +59,9 @@ class BookingStatusUpdatedNotification extends Notification
                 'booking' => $this->booking,
                 'bookingItem' => $this->bookingItem,
                 'status' => $this->status,
+                'requiredDownpayment' => $requiredDownpayment,
+                'downpaymentPercentage' => $downpaymentPercentage,
+                'paymentSetting' => $paymentSetting,
                 'rejectionReason' => $this->rejectionReason,
                 'responseNotes' => $this->responseNotes,
                 'recipientName' => $notifiable->name,
@@ -72,7 +81,7 @@ class BookingStatusUpdatedNotification extends Notification
             default => '📅',
         };
 
-        $supplierName = $this->bookingItem->supplier?->supplierProfile?->business_name ?? ($this->bookingItem->supplier?->name ?? 'Supplier');
+        $supplierName = $this->bookingItem->supplier?->supplierProfile?->business_name ?? ($this->bookingItem->supplier?->name ?? 'Event Partner');
         $message = match ($this->status) {
             'accepted' => "{$supplierName} accepted '{$this->bookingItem->item_name}' for '{$this->booking->event_name}'.",
             'rejected' => "{$supplierName} declined '{$this->bookingItem->item_name}'".($this->rejectionReason ? ": {$this->rejectionReason}" : '.'),

@@ -6,7 +6,7 @@ export default function Show({ service, otherServices = [] }) {
     const user = auth?.user;
     const supplier = service?.supplier;
     const profile = supplier?.supplier_profile || supplier?.supplierProfile;
-    const businessName = profile?.business_name || supplier?.name || 'Verified Supplier';
+    const businessName = profile?.business_name || supplier?.name || 'Verified Event Partner';
 
     const getImageUrl = (path) => {
         if (!path) return 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80';
@@ -173,7 +173,7 @@ export default function Show({ service, otherServices = [] }) {
 
                         {/* Supplier Card */}
                         <div className="rounded-3xl border border-[#EFE7D8] bg-white p-6 shadow-xs">
-                            <h3 className="font-serif font-bold text-base text-[#24221E] mb-4">About the Supplier</h3>
+                            <h3 className="font-serif font-bold text-base text-[#24221E] mb-4">About the Event Partner</h3>
 
                             <div className="flex items-center gap-3">
                                 <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-[#DCC9A8] bg-[#EFE7D8] flex items-center justify-center font-bold text-sm text-[#A87520]">
@@ -188,7 +188,7 @@ export default function Show({ service, otherServices = [] }) {
                                         <h4 className="font-bold text-sm text-[#24221E] truncate">{businessName}</h4>
                                         <span className="text-xs text-emerald-600 font-bold">✓</span>
                                     </div>
-                                    <p className="text-xs text-[#77736C] truncate">{profile?.address || 'Verified Supplier'}</p>
+                                    <p className="text-xs text-[#77736C] truncate">{profile?.address || 'Verified Event Partner'}</p>
                                 </div>
                             </div>
 
@@ -203,7 +203,7 @@ export default function Show({ service, otherServices = [] }) {
                                     href={route('customer.suppliers.portfolio', service.supplier_id)}
                                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C99632] hover:text-[#A87520] transition"
                                 >
-                                    <span>View Supplier Portfolio</span>
+                                    <span>View Event Partner Portfolio</span>
                                     <span>→</span>
                                 </Link>
                             </div>

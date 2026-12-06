@@ -89,7 +89,7 @@ export default function Index({
 
     return (
         <DashboardLayout>
-            <Head title="Reviews & Ratings - Supplier Portal" />
+            <Head title="Reviews & Ratings - Event Partner Portal" />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-10">
                 {/* Header */}
@@ -99,7 +99,7 @@ export default function Index({
                             <span className="inline-flex items-center rounded-md bg-champagne px-2.5 py-1 text-xs font-bold text-darkgold ring-1 ring-inset ring-indigo-700/10">
                                 ⭐ Reputation & Feedback
                             </span>
-                            <span className="text-xs text-warmgray">• Supplier Portal</span>
+                            <span className="text-xs text-warmgray">• Event Partner Portal</span>
                         </div>
                         <h1 className="mt-2 text-3xl font-black tracking-tight text-softcharcoal">
                             Client Reviews & Ratings
