@@ -19,7 +19,7 @@ export default function SupplierReviewsSummary({
     }, [reviews, selectedStarFilter]);
 
     const getCustomerAvatar = (customer) => {
-        const pic = customer?.profile_picture;
+        const pic = customer?.avatar_url || customer?.avatar || customer?.profile_picture;
         if (!pic) return null;
         if (pic.startsWith('http://') || pic.startsWith('https://') || pic.startsWith('/')) {
             return pic;

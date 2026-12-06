@@ -41,6 +41,15 @@ class User extends Authenticatable
     ];
 
     /**
+     * The accessors to append to the model's array form.
+     *
+     * @var list<string>
+     */
+    protected $appends = [
+        'avatar_url',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -157,5 +166,49 @@ class User extends Authenticatable
             'count' => $count,
             'distribution' => $distribution,
         ];
+    }
+
+    /**
+     * Get the public URL for the user's avatar.
+     */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        if (
+            str_starts_with($this->avatar, 'http://')
+            || str_starts_with($this->avatar, 'https://')
+            || str_starts_with($this->avatar, '/')
+        ) {
+            return $this->avatar;
+        }
+
+        return '/storage/'.ltrim($this->avatar, '/');
+    }
+
+    /**
+     * Get the relative storage path on the public disk if the avatar is stored locally.
+     */
+    public function localAvatarPath(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://')) {
+            return null;
+        }
+
+        if (str_starts_with($this->avatar, '/storage/')) {
+            return ltrim(substr($this->avatar, strlen('/storage/')), '/');
+        }
+
+        if (str_starts_with($this->avatar, '/')) {
+            return null;
+        }
+
+        return ltrim($this->avatar, '/');
     }
 }

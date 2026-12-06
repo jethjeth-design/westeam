@@ -1,3 +1,4 @@
+import CustomerAvatar from '@/Components/CustomerAvatar';
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import { Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -28,9 +29,17 @@ export default function Edit({ mustVerifyEmail, status }) {
 
                         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-center gap-4">
-                                <div className="flex h-18 w-18 sm:h-20 sm:w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-champagnegold to-purple-600 font-black text-2xl sm:text-3xl text-white shadow-xl ring-4 ring-white/10">
-                                    {user?.name?.charAt(0).toUpperCase() || 'U'}
-                                </div>
+                                {user?.role === 'customer' ? (
+                                    <CustomerAvatar
+                                        user={user}
+                                        className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl shadow-xl ring-4 ring-white/10"
+                                        textClassName="font-black text-2xl sm:text-3xl"
+                                    />
+                                ) : (
+                                    <div className="flex h-18 w-18 sm:h-20 sm:w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-champagnegold to-purple-600 font-black text-2xl sm:text-3xl text-white shadow-xl ring-4 ring-white/10">
+                                        {user?.name?.charAt(0).toUpperCase() || 'U'}
+                                    </div>
+                                )}
 
                                 <div>
                                     <div className="flex flex-wrap items-center gap-2">

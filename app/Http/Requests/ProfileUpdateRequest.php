@@ -16,7 +16,7 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -26,6 +26,27 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+        ];
+
+        if ($this->user()?->role === 'customer') {
+            $rules['avatar'] = ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'];
+            $rules['remove_avatar'] = ['nullable', 'boolean'];
+        }
+
+        return $rules;
+    }
+
+    /**
+     * Get custom validation messages for profile updates.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'avatar.image' => 'The profile picture must be a valid image file.',
+            'avatar.mimes' => 'The profile picture must be a JPG, JPEG, PNG, or WEBP image.',
+            'avatar.max' => 'The profile picture must not exceed 2 MB.',
         ];
     }
 }

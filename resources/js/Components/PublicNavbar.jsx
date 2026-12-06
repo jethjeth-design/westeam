@@ -1,3 +1,4 @@
+import CustomerAvatar from '@/Components/CustomerAvatar';
 import { Link, usePage } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 
@@ -128,6 +129,13 @@ export default function PublicNavbar() {
                                         href={route('dashboard')}
                                         className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C99632] hover:bg-[#A87520] text-white text-xs font-bold tracking-wider uppercase shadow-sm hover:shadow-md transition-all duration-200"
                                     >
+                                        {auth.user.role === 'customer' && (
+                                            <CustomerAvatar
+                                                user={auth.user}
+                                                className="w-5 h-5 rounded-full ring-1 ring-white/50"
+                                                textClassName="text-[10px] font-bold"
+                                            />
+                                        )}
                                         <span>Dashboard</span>
                                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />

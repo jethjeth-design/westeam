@@ -1,3 +1,4 @@
+import CustomerAvatar from '@/Components/CustomerAvatar';
 import NotificationBell from '@/Components/NotificationBell';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
@@ -198,9 +199,11 @@ export default function CustomerTopNavbar() {
                                     aria-label="Customer Profile Menu"
                                 >
                                     <div className="relative">
-                                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#C99632] to-[#A87520] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                                            {user?.name?.charAt(0)?.toUpperCase() || 'C'}
-                                        </div>
+                                        <CustomerAvatar
+                                            user={user}
+                                            className="w-9 h-9 rounded-full shadow-xs"
+                                            textClassName="text-xs font-bold"
+                                        />
                                         {unreadNotificationsCount > 0 && (
                                             <span className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-[#C99632] border-2 border-white rounded-full animate-pulse" />
                                         )}
@@ -232,9 +235,11 @@ export default function CustomerTopNavbar() {
                                         {/* User identity header */}
                                         <div className="px-5 py-3.5 bg-gradient-to-br from-[#F8F5EF] to-white rounded-t-3xl">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#C99632] to-[#A87520] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
-                                                    {user?.name?.charAt(0)?.toUpperCase() || 'C'}
-                                                </div>
+                                                <CustomerAvatar
+                                                    user={user}
+                                                    className="w-10 h-10 rounded-full shadow-xs"
+                                                    textClassName="text-sm font-bold"
+                                                />
                                                 <div className="min-w-0">
                                                     <p className="text-xs font-bold text-[#24221E] truncate">{user?.name}</p>
                                                     <p className="text-[11px] text-[#77736C] truncate">{user?.email}</p>
@@ -328,9 +333,11 @@ export default function CustomerTopNavbar() {
                     <div className="lg:hidden border-t border-[#EFE7D8] bg-[#F8F5EF] px-4 pt-3 pb-6 shadow-xl space-y-3 animate-fade-in">
                         {/* Customer Profile Banner in mobile menu */}
                         <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[#EFE7D8]">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#C99632] to-[#A87520] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
-                                {user?.name?.charAt(0)?.toUpperCase() || 'C'}
-                            </div>
+                            <CustomerAvatar
+                                user={user}
+                                className="w-10 h-10 rounded-full shadow-xs"
+                                textClassName="text-sm font-bold"
+                            />
                             <div className="min-w-0 flex-1">
                                 <p className="text-xs font-bold text-[#24221E] truncate">{user?.name}</p>
                                 <p className="text-[11px] text-[#77736C] truncate">{user?.email}</p>
