@@ -84,7 +84,7 @@ export default function DashboardLayout({ children }) {
                     <div className="flex items-center gap-3">
                         <span className="inline-flex items-center gap-1.5 rounded-xl bg-champagne/60 px-3 py-1 text-xs font-bold text-darkgold border border-warmbeige/50">
                             {user?.role === 'admin' && '🛡️ Admin Portal'}
-                            {user?.role === 'supplier' && '💼 Supplier Portal'}
+                            {user?.role === 'supplier' && '💼 Event Partner Portal'}
                             {user?.role === 'customer' && '🎉 Customer Portal'}
                         </span>
                         <span className="text-xs text-warmgray font-medium">

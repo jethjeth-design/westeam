@@ -185,7 +185,7 @@ export default function Index({
 
     return (
         <DashboardLayout>
-            <Head title="Featured Supplier Management - Westeam" />
+            <Head title="Featured Event Partner Management - Westeam" />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-8 space-y-6">
 
@@ -199,13 +199,13 @@ export default function Index({
                                 <span>⭐</span>
                                 <span>Admin Portal</span>
                             </span>
-                            <span className="text-xs text-warmgray">• Supplier Discovery System</span>
+                            <span className="text-xs text-warmgray">• Event Partner Discovery System</span>
                         </div>
                         <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-softcharcoal">
-                            Featured Supplier Management
+                            Featured Event Partner Management
                         </h1>
                         <p className="mt-1 text-sm text-warmgray">
-                            Automatically calculate ratings, verified reviews & completed bookings to qualify and feature top suppliers.
+                            Automatically calculate ratings, verified reviews & completed bookings to qualify and feature top event partners.
                         </p>
                     </div>
 
@@ -241,7 +241,7 @@ export default function Index({
                             <span className="text-xs font-semibold text-emerald-600">Active spotlight</span>
                         </div>
                         <p className="mt-1 text-[11px] text-warmgray">
-                            Suppliers actively granted Featured status on platform
+                            Event partners actively granted Featured status on platform
                         </p>
                     </div>
 
@@ -267,7 +267,7 @@ export default function Index({
                     {/* Card 3: Total Evaluated */}
                     <div className="rounded-2xl border border-champagne bg-white p-5 shadow-xs transition hover:shadow-md">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-warmgray">Suppliers Evaluated</span>
+                            <span className="text-xs font-bold uppercase tracking-wider text-warmgray">Event Partners Evaluated</span>
                             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-50 text-base shadow-xs ring-1 ring-darkgold/20">
                                 🏢
                             </span>
@@ -277,7 +277,7 @@ export default function Index({
                             <span className="text-xs font-semibold text-warmgray">Approved pool</span>
                         </div>
                         <p className="mt-1 text-[11px] text-warmgray">
-                            Total approved vendor profiles in ranking index
+                            Total approved event partner profiles in ranking index
                         </p>
                     </div>
 
@@ -372,7 +372,7 @@ export default function Index({
                                 type="text"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                placeholder="Search suppliers, categories..."
+                                placeholder="Search event partners, categories..."
                                 className="w-64 sm:w-72 rounded-xl border border-warmbeige bg-white py-2 pl-9 pr-4 text-xs font-semibold text-softcharcoal placeholder-warmgray focus:border-champagnegold focus:outline-hidden focus:ring-2 focus:ring-champagnegold/20"
                             />
                         </div>
@@ -394,7 +394,7 @@ export default function Index({
                             <thead>
                                 <tr className="border-b border-champagne bg-ivory/75 text-[11px] font-bold uppercase tracking-wider text-warmgray">
                                     <th className="py-4 pl-6 pr-3 w-16 text-center">Rank</th>
-                                    <th className="py-4 px-4 min-w-[220px]">Supplier</th>
+                                    <th className="py-4 px-4 min-w-[220px]">Event Partner</th>
                                     <th className="py-4 px-4 text-center">Average Rating</th>
                                     <th className="py-4 px-4 text-center">Customer Reviews</th>
                                     <th className="py-4 px-4 text-center">Completed Bookings</th>
@@ -409,13 +409,13 @@ export default function Index({
                                         <td colSpan={8} className="py-16 text-center text-warmgray">
                                             <div className="flex flex-col items-center justify-center gap-2">
                                                 <span className="text-4xl">🌟</span>
-                                                <p className="text-sm font-bold text-softcharcoal">No suppliers found in this view</p>
+                                                <p className="text-sm font-bold text-softcharcoal">No event partners found in this view</p>
                                                 <p className="text-xs text-warmgray">
                                                     {activeTab === 'featured'
-                                                        ? 'No featured suppliers currently active. Manually feature a candidate or run recalculate.'
+                                                        ? 'No featured event partners currently active. Manually feature a candidate or run recalculate.'
                                                         : activeTab === 'qualified'
-                                                        ? 'No pending qualified candidates. Suppliers must meet ≥4.5★ rating, ≥5 reviews, and ≥5 completed bookings.'
-                                                        : 'No suppliers match your search query.'}
+                                                        ? 'No pending qualified candidates. Event partners must meet ≥4.5★ rating, ≥5 reviews, and ≥5 completed bookings.'
+                                                        : 'No event partners match your search query.'}
                                                 </p>
                                             </div>
                                         </td>
@@ -715,7 +715,7 @@ export default function Index({
                                     </h4>
                                     <div className="space-y-2 text-xs">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-softcharcoal">1. Approved Active Supplier Profile</span>
+                                            <span className="text-softcharcoal">1. Approved Active Event Partner Profile</span>
                                             <span className={`font-bold ${selectedSupplier.status === 'approved' ? 'text-emerald-600' : 'text-rose-600'}`}>
                                                 {selectedSupplier.status === 'approved' ? '✓ Passed' : '✕ Pending/Rejected'}
                                             </span>
@@ -844,7 +844,7 @@ export default function Index({
                                             onClick={() => handleFeature(selectedSupplier)}
                                             className="rounded-xl bg-champagnegold px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-darkgold"
                                         >
-                                            Feature This Supplier
+                                            Feature This Event Partner
                                         </button>
                                     )}
                                 </div>

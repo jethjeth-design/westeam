@@ -180,7 +180,7 @@ export default function Index({
 
     return (
         <DashboardLayout>
-            <Head title="Suppliers" />
+            <Head title="Event Partners" />
 
             <div className="space-y-6 p-4 sm:p-6 lg:p-8">
 
@@ -190,11 +190,11 @@ export default function Index({
 
                 <div>
                     <h1 className="text-2xl font-bold text-softcharcoal">
-                        Suppliers
+                        Event Partners
                     </h1>
 
                     <p className="mt-1 text-sm text-warmgray">
-                        Review and manage supplier applications.
+                        Review and manage event partner applications.
                     </p>
                 </div>
 
@@ -218,7 +218,7 @@ export default function Index({
                                 onChange={(e) =>
                                     setSearch(e.target.value)
                                 }
-                                placeholder="Search suppliers..."
+                                placeholder="Search event partners..."
                                 className="w-full rounded-xl border-warmbeige
                                            focus:border-champagnegold
                                            focus:ring-champagnegold"
@@ -253,7 +253,7 @@ export default function Index({
                                        focus:ring-champagnegold"
                         >
                             <option value="all">
-                                All Suppliers
+                                All Event Partners
                             </option>
 
                             <option value="pending">
@@ -303,7 +303,7 @@ export default function Index({
                                     <th className="px-6 py-4 text-left
                                                    text-xs font-semibold
                                                    uppercase text-warmgray">
-                                        Supplier
+                                        Event Partner
                                     </th>
 
                                     <th className="px-6 py-4 text-left
@@ -543,7 +543,7 @@ export default function Index({
                                             className="px-6 py-12 text-center
                                                        text-warmgray"
                                         >
-                                            No suppliers found.
+                                            No event partners found.
                                         </td>
 
                                     </tr>
@@ -732,7 +732,7 @@ export default function Index({
                                 {/* Categories */}
                                 {selectedSupplier.categories?.length > 0 && (
                                     <div className="mt-5">
-                                        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-warmgray">Supplier Categories</p>
+                                        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-warmgray">Event Partner Categories</p>
                                         <div className="flex flex-wrap gap-2">
                                             {selectedSupplier.categories.map((cat) => (
                                                 <span
@@ -785,7 +785,7 @@ export default function Index({
                                             onClick={() => { closeViewModal(); openApproveModal(selectedSupplier); }}
                                             className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
                                         >
-                                            ✓ Approve Supplier
+                                            ✓ Approve Event Partner
                                         </button>
                                     </div>
                                 )}
@@ -814,9 +814,9 @@ export default function Index({
                                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/20 text-3xl shadow-inner backdrop-blur-sm">
                                     ✓
                                 </div>
-                                <h2 className="text-xl font-black">Approve Supplier?</h2>
+                                <h2 className="text-xl font-black">Approve Event Partner?</h2>
                                 <p className="mt-1 text-sm text-emerald-100">
-                                    This action will make the supplier visible to customers.
+                                    This action will make the event partner visible to customers.
                                 </p>
                             </div>
 
@@ -878,7 +878,7 @@ export default function Index({
                                                 ✕
                                             </div>
                                             <div>
-                                                <h2 className="text-lg font-black">Reject Supplier</h2>
+                                                <h2 className="text-lg font-black">Reject Event Partner</h2>
                                                 <p className="text-xs text-red-100">Provide a reason for rejection</p>
                                             </div>
                                         </div>
@@ -926,11 +926,11 @@ export default function Index({
                                             value={rejectionReason}
                                             onChange={(e) => setRejectionReason(e.target.value)}
                                             rows="4"
-                                            placeholder="Explain why this supplier application is being rejected so they can correct it..."
+                                            placeholder="Explain why this event partner application is being rejected so they can correct it..."
                                             className="w-full rounded-xl border-warmbeige text-sm focus:border-red-400 focus:ring-red-400"
                                         />
                                         <p className="mt-1.5 text-xs text-warmgray">
-                                            💡 This reason may be shown to the supplier so they know what to correct.
+                                            💡 This reason may be shown to the event partner so they know what to correct.
                                         </p>
                                     </div>
                                 </div>
@@ -949,7 +949,7 @@ export default function Index({
                                         disabled={processing}
                                         className="flex-1 rounded-xl bg-red-600 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
-                                        {processing ? '⏳ Rejecting...' : '✕ Reject Supplier'}
+                                        {processing ? '⏳ Rejecting...' : '✕ Reject Event Partner'}
                                     </button>
                                 </div>
                             </form>

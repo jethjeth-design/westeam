@@ -35,7 +35,7 @@ class NewMessageNotification extends Notification implements ShouldQueue
             ->line($this->sender->name.' sent you a message regarding "'.$title.'":')
             ->line('"'.($this->message->body ?: 'Sent an attachment').'"')
             ->action('View Conversation', route('messages.index', ['conversation' => $conversation->id]))
-            ->line('Thank you for using Westeam Event & Wedding Supplier Platform!');
+            ->line('Thank you for using Westeam Event & Wedding Partner Platform!');
     }
 
     public function toArray(object $notifiable): array

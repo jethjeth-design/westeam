@@ -66,7 +66,7 @@ export default function CustomerPayments({ payments = { data: [], links: [] }, m
                         <div className="mt-2 text-2xl font-black text-amber-950">
                             {metrics?.pendingCount || 0} payment{metrics?.pendingCount !== 1 ? 's' : ''}
                         </div>
-                        <p className="text-[11px] text-amber-700 mt-0.5">Waiting for supplier to verify</p>
+                        <p className="text-[11px] text-amber-700 mt-0.5">Waiting for event partner to verify</p>
                     </div>
 
                     <div className="rounded-3xl border border-red-200 bg-red-50/30 p-5 shadow-xs">
@@ -86,7 +86,7 @@ export default function CustomerPayments({ payments = { data: [], links: [] }, m
                                 <tr className="border-b border-champagne bg-ivory/50 text-[11px] font-extrabold uppercase tracking-wider text-warmgray">
                                     <th className="py-4 px-5">Date</th>
                                     <th className="py-4 px-4">Booking</th>
-                                    <th className="py-4 px-4">Supplier</th>
+                                    <th className="py-4 px-4">Event Partner</th>
                                     <th className="py-4 px-4">Package / Service</th>
                                     <th className="py-4 px-4">Payment Type</th>
                                     <th className="py-4 px-4">Reference #</th>
@@ -101,7 +101,7 @@ export default function CustomerPayments({ payments = { data: [], links: [] }, m
                                         const supplier = payment.supplier;
                                         const booking = payment.booking;
                                         const bookingItem = payment.booking_item;
-                                        const supplierName = supplier?.supplier_profile?.business_name || supplier?.name || 'Supplier';
+                                        const supplierName = supplier?.supplier_profile?.business_name || supplier?.name || 'Event Partner';
                                         const itemName = bookingItem?.item_name || booking?.event_name || '—';
 
                                         return (

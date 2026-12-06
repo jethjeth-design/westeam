@@ -75,13 +75,13 @@ export default function Sidebar({ isOpen = false, onClose = () => { } }) {
         { name: 'Dashboard', href: '/admin/dashboard', icon: '📊' },
         //{ name: 'Homepage Management', href: route('admin.homepage.index'), icon: '🎨' },
         { name: 'Users', href: '/admin/users', icon: '👥' },
-        { name: 'Suppliers', href: route('admin.suppliers.index'), icon: '🏢' },
+        { name: 'Event Partners', href: route('admin.suppliers.index'), icon: '🏢' },
         { name: 'Customers', href: '/admin/customers', icon: '👤' },
         { name: 'Packages', href: '/admin/packages', icon: '📦' },
         { name: 'Bookings', href: '/admin/bookings', icon: '📅' },
         { name: 'Schedules', href: route('admin.schedules.index'), icon: '📆' },
         //{ name: 'Messages', href: route('messages.index'), icon: '💬', badge: unreadMessagesCount },
-        { name: 'Featured Suppliers', href: route('admin.featured-suppliers.index'), icon: '🌟' },
+        { name: 'Featured Event Partners', href: route('admin.featured-suppliers.index'), icon: '🌟' },
         { name: 'Top Packages', href: route('admin.top-packages.index'), icon: '🏆' },
         { name: 'Reviews & Ratings', href: '/admin/reviews', icon: '⭐' },
         { name: 'Notifications', href: route('notifications.index'), icon: '🔔', badge: unreadNotificationsCount },
@@ -124,7 +124,7 @@ export default function Sidebar({ isOpen = false, onClose = () => { } }) {
     */
     const customerMenu = [
         { name: 'Dashboard', href: '/customer/dashboard', icon: '📊' },
-        { name: 'Find Suppliers', href: route('customer.suppliers.index'), icon: '🔍' },
+        { name: 'Find Event Partners', href: route('customer.suppliers.index'), icon: '🔍' },
         { name: 'My Events', href: '/customer/events', icon: '🎉' },
         { name: 'My Bookings', href: route('customer.bookings.index'), icon: '📅' },
         { name: 'Messages', href: route('messages.index'), icon: '💬', badge: unreadMessagesCount },
@@ -188,7 +188,7 @@ export default function Sidebar({ isOpen = false, onClose = () => { } }) {
                     </div>
                     <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-bold text-softcharcoal">{user?.name}</p>
-                        <p className="text-[11px] capitalize font-medium text-warmgray">{user?.role} Portal</p>
+                        <p className="text-[11px] capitalize font-medium text-warmgray">{user?.role === 'supplier' ? 'Event Partner' : user?.role} Portal</p>
                     </div>
                 </div>
 
@@ -201,7 +201,7 @@ export default function Sidebar({ isOpen = false, onClose = () => { } }) {
                         )}
                         {supplierApproved && (
                             <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-700/10">
-                                ✓ Verified Supplier
+                                ✓ Verified Event Partner
                             </span>
                         )}
                         {supplierRejected && (
@@ -292,7 +292,7 @@ export default function Sidebar({ isOpen = false, onClose = () => { } }) {
                                         }`}
                                 >
                                     <span>🏷️</span>
-                                    <span>Supplier Categories</span>
+                                    <span>Event Partner Categories</span>
                                 </Link>
                                 <Link
                                     href={route('profile.edit')}

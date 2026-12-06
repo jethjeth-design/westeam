@@ -148,7 +148,7 @@ class SupplierController extends Controller
      */
     public function show(User $supplier): Response
     {
-        abort_if($supplier->role !== 'supplier', 404, 'Supplier not found.');
+        abort_if($supplier->role !== 'supplier', 404, 'Event partner not found.');
 
         $supplier->load([
             'supplierProfile.categories',
@@ -161,7 +161,7 @@ class SupplierController extends Controller
         abort_if(
             ! $supplier->supplierProfile || $supplier->supplierProfile->status !== 'approved',
             404,
-            'Supplier profile is not active or approved.'
+            'Event partner profile is not active or approved.'
         );
 
         $profile = $supplier->supplierProfile;

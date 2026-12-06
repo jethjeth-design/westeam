@@ -229,7 +229,7 @@ class SupplierDirectoryController extends Controller
         abort_if(
             $supplier->role !== 'supplier',
             404,
-            'Supplier not found.'
+            'Event partner not found.'
         );
 
         $supplier->load([
@@ -240,7 +240,7 @@ class SupplierDirectoryController extends Controller
             ! $supplier->supplierProfile ||
             $supplier->supplierProfile->status !== 'approved',
             404,
-            'Supplier not found.'
+            'Event partner not found.'
         );
 
         /*

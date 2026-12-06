@@ -72,7 +72,7 @@ class FeaturedSupplierController extends Controller
             return [
                 'id' => $profile->id,
                 'user_id' => $profile->user_id,
-                'name' => $profile->business_name ?: ($profile->user?->name ?? 'Unnamed Supplier'),
+                'name' => $profile->business_name ?: ($profile->user?->name ?? 'Unnamed Event Partner'),
                 'contact_number' => $profile->contact_number,
                 'address' => $profile->address,
                 'profile_picture' => $profile->profile_picture,
@@ -178,7 +178,7 @@ class FeaturedSupplierController extends Controller
             'is_ranking_excluded' => false,
         ]);
 
-        $name = $supplier->business_name ?: ($supplier->user?->name ?? 'Supplier');
+        $name = $supplier->business_name ?: ($supplier->user?->name ?? 'Event Partner');
 
         return back()->with('success', "'{$name}' is now featured on the platform.");
     }
@@ -193,7 +193,7 @@ class FeaturedSupplierController extends Controller
             'is_ranking_excluded' => true,
         ]);
 
-        $name = $supplier->business_name ?: ($supplier->user?->name ?? 'Supplier');
+        $name = $supplier->business_name ?: ($supplier->user?->name ?? 'Event Partner');
 
         return back()->with('success', "'{$name}' has been removed from Featured status.");
     }
@@ -210,7 +210,7 @@ class FeaturedSupplierController extends Controller
             'is_ranking_excluded' => ! $newStatus,
         ]);
 
-        $name = $supplier->business_name ?: ($supplier->user?->name ?? 'Supplier');
+        $name = $supplier->business_name ?: ($supplier->user?->name ?? 'Event Partner');
         $msg = $newStatus
             ? "'{$name}' has been marked as Featured."
             : "'{$name}' has been removed from Featured.";
@@ -231,7 +231,7 @@ class FeaturedSupplierController extends Controller
             'featured_score' => $metrics['featured_score'],
         ]);
 
-        $name = $supplier->business_name ?: ($supplier->user?->name ?? 'Supplier');
+        $name = $supplier->business_name ?: ($supplier->user?->name ?? 'Event Partner');
 
         return back()->with('success', "'{$name}' has been restored to automatic ranking evaluation.");
     }
@@ -267,7 +267,7 @@ class FeaturedSupplierController extends Controller
 
         return back()->with(
             'success',
-            "Recalculation complete! Performance scores updated for {$profiles->count()} suppliers ({$featuredCount} qualified featured)."
+            "Recalculation complete! Performance scores updated for {$profiles->count()} event partners ({$featuredCount} qualified featured)."
         );
     }
 }

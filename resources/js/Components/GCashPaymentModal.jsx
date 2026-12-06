@@ -49,7 +49,7 @@ export default function GCashPaymentModal({
         targetSupplier?.supplier_profile?.business_name ||
         targetSupplier?.supplierProfile?.business_name ||
         targetSupplier?.name ||
-        'Event Supplier';
+        'Event Partner';
 
     // Form state using Inertia useForm
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
@@ -166,7 +166,7 @@ export default function GCashPaymentModal({
                     </div>
 
                     <p className="mt-2 text-xs text-blue-100/90">
-                        Scan the supplier's GCash QR code, transfer the downpayment, and submit your reference number & receipt for verification.
+                        Scan the event partner's GCash QR code, transfer the downpayment, and submit your reference number & receipt for verification.
                     </p>
                 </div>
 
@@ -178,7 +178,7 @@ export default function GCashPaymentModal({
                                 <span className="text-xl">⚠️</span>
                                 <div className="space-y-1">
                                     <h4 className="font-bold text-red-800">
-                                        Previous Payment Declined by Supplier
+                                        Previous Payment Declined by Event Partner
                                     </h4>
                                     <p className="text-red-700">
                                         <strong>Reason:</strong> "{existingPayment.rejection_reason || 'Invalid transaction reference or receipt unreadable.'}"
@@ -196,7 +196,7 @@ export default function GCashPaymentModal({
                         {/* Service & Supplier Details */}
                         <div className="rounded-2xl border border-warmbeige/70 bg-ivory/50 p-4 space-y-2">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-warmgray">
-                                Supplier & Service
+                                Event Partner & Service
                             </span>
                             <div>
                                 <h3 className="text-sm font-black text-softcharcoal">
@@ -250,7 +250,7 @@ export default function GCashPaymentModal({
                                 <span className="text-sm font-extrabold text-blue-950">
                                     {booking?.booking_type === 'team_package'
                                         ? "Coordinator's GCash Account"
-                                        : "Supplier's GCash Account"}
+                                        : "Event Partner's GCash Account"}
                                 </span>
                             </div>
                             <span className="text-xs text-warmgray">
@@ -323,7 +323,7 @@ export default function GCashPaymentModal({
                                     {/* Supplier Custom Instructions */}
                                     {settings.instructions && (
                                         <div className="rounded-xl bg-blue-50/70 p-3 text-[11px] text-blue-900 border border-blue-200/50">
-                                            <p className="font-bold text-blue-950">Supplier Payment Note:</p>
+                                            <p className="font-bold text-blue-950">Event Partner Payment Note:</p>
                                             <p className="mt-0.5 italic">{settings.instructions}</p>
                                         </div>
                                     )}
@@ -331,9 +331,9 @@ export default function GCashPaymentModal({
                             </div>
                         ) : (
                             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-                                <p className="font-bold">Notice regarding supplier GCash settings</p>
+                                <p className="font-bold">Notice regarding event partner GCash settings</p>
                                 <p className="mt-1">
-                                    This supplier has not fully published their GCash QR settings yet. You may message the supplier via Chat or coordinate directly with them.
+                                    This event partner has not fully published their GCash QR settings yet. You may message the event partner via Chat or coordinate directly with them.
                                 </p>
                             </div>
                         )}
@@ -442,7 +442,7 @@ export default function GCashPaymentModal({
                         {/* Customer Notes */}
                         <div>
                             <label className="block text-xs font-semibold text-softcharcoal">
-                                Message or Payment Note to Supplier (Optional)
+                                Message or Payment Note to Event Partner (Optional)
                             </label>
                             <input
                                 type="text"

@@ -7,7 +7,7 @@ export default function GuestLayout({ children, maxWidth = 'max-w-lg' }) {
             <div className="relative hidden min-h-screen flex-col items-center justify-center overflow-hidden bg-[#F3EDE2] lg:flex lg:w-1/2 xl:w-[48%]">
                 <img
                     src="/images/auth-wedding-hero.png"
-                    alt="Event & Wedding Supplier Management System"
+                    alt="Event & Wedding Partner Management System"
                     className="absolute inset-0 h-full w-full object-cover object-center"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
@@ -67,7 +67,7 @@ export default function GuestLayout({ children, maxWidth = 'max-w-lg' }) {
                             Event &amp; Wedding
                         </h1>
                         <p className="text-[10px] uppercase tracking-[0.2em] text-[#77736C]">
-                            Supplier Management System
+                            Event Partner Management System
                         </p>
                     </Link>
                 </div>

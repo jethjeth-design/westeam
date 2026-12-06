@@ -15,10 +15,10 @@ export default function HeroBanner({
         {
             id: 1,
             badge: 'Your Perfect Event Starts Here',
-            title: 'Find the Best Suppliers for Your Special Moments',
-            subtitle: 'Connect with trusted suppliers, explore amazing packages, and make your dream event a reality.',
+            title: 'Find the Best Event Partners for Your Special Moments',
+            subtitle: 'Connect with trusted event partners, explore amazing packages, and make your dream event a reality.',
             image_url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80',
-            button_text: 'Explore Suppliers',
+            button_text: 'Explore Event Partners',
             button_url: isCustomer ? '/customer/suppliers' : '/suppliers',
             secondary_button_text: 'View Packages',
             secondary_button_url: isCustomer ? '#top-packages' : '/packages',
@@ -123,7 +123,7 @@ export default function HeroBanner({
                             href={getPrimaryUrl(activeBanner.button_url)}
                             className="px-8 py-3.5 rounded-full bg-[#C99632] hover:bg-[#A87520] text-white text-xs sm:text-sm font-bold tracking-wider uppercase shadow-md hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5"
                         >
-                            {activeBanner.button_text || 'Explore Suppliers'}
+                            {activeBanner.button_text || 'Explore Event Partners'}
                         </Link>
                         <Link
                             href={getSecondaryUrl(activeBanner.secondary_button_url)}

@@ -49,7 +49,7 @@ export default function GalleryContent({ portfolios, pills = [], filters = {}, i
                         Our Gallery
                     </h1>
                     <p className="mt-3 text-sm sm:text-base text-[#77736C] max-w-2xl mx-auto">
-                        Explore beautiful moments captured by our talented suppliers.
+                        Explore beautiful moments captured by our talented event partners.
                     </p>
                 </div>
             </div>
@@ -64,7 +64,7 @@ export default function GalleryContent({ portfolios, pills = [], filters = {}, i
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search gallery by title, supplier, or location..."
+                                placeholder="Search gallery by title, event partner, or location..."
                                 className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#EFE7D8] text-xs sm:text-sm text-[#24221E] placeholder-[#77736C] focus:ring-2 focus:ring-[#C99632] outline-none transition-all"
                             />
                             <svg className="w-4 h-4 text-[#A87520] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -297,7 +297,7 @@ export default function GalleryContent({ portfolios, pills = [], filters = {}, i
                                     />
                                     <div>
                                         <h4 className="font-bold text-sm text-[#24221E]">{activePortfolioModal.supplier.business_name}</h4>
-                                        <p className="text-xs text-[#77736C]">{activePortfolioModal.supplier.address || 'Verified Supplier'}</p>
+                                        <p className="text-xs text-[#77736C]">{activePortfolioModal.supplier.address || 'Verified Event Partner'}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">

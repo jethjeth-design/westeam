@@ -43,7 +43,7 @@ class SupplierApproved
                 ->route('supplier.dashboard')
                 ->with(
                     'error',
-                    'Your supplier account must be approved before accessing this feature.'
+                    'Your event partner account must be approved before accessing this feature.'
                 );
         }
 

@@ -70,7 +70,7 @@ export default function Index({ events = [], stats = {} }) {
                             Event Dashboard
                         </h1>
                         <p className="mt-1 text-sm text-warmgray">
-                            Track your booked events, vendor statuses, and upcoming milestones.
+                            Track your booked events, event partner statuses, and upcoming milestones.
                         </p>
                     </div>
                     <Link
@@ -86,7 +86,7 @@ export default function Index({ events = [], stats = {} }) {
                     {[
                         { label: 'Upcoming Events', value: stats.upcoming ?? 0, icon: '🗓️', color: 'text-champagnegold', bg: 'bg-champagne' },
                         { label: 'Total Events', value: stats.total ?? 0, icon: '📋', color: 'text-softcharcoal', bg: 'bg-champagne' },
-                        { label: 'Total Vendors Booked', value: stats.vendors ?? 0, icon: '🏢', color: 'text-darkgold', bg: 'bg-violet-50' },
+                        { label: 'Total Event Partners Booked', value: stats.vendors ?? 0, icon: '🏢', color: 'text-darkgold', bg: 'bg-violet-50' },
                     ].map((s) => (
                         <div key={s.label} className="rounded-2xl border border-warmbeige bg-white p-5 shadow-xs">
                             <div className="flex items-center justify-between">
@@ -168,7 +168,7 @@ export default function Index({ events = [], stats = {} }) {
                                             <p className="text-sm font-black text-softcharcoal">
                                                 ₱{Number(event.total_amount).toLocaleString()}
                                             </p>
-                                            <span className="text-xs text-warmgray">{event.items?.length ?? 0} vendor{event.items?.length !== 1 ? 's' : ''}</span>
+                                            <span className="text-xs text-warmgray">{event.items?.length ?? 0} event partner{event.items?.length !== 1 ? 's' : ''}</span>
                                             <span className="text-[10px] text-warmgray">{isExpanded ? '▲ Collapse' : '▼ Details'}</span>
                                         </div>
                                     </div>
@@ -177,7 +177,7 @@ export default function Index({ events = [], stats = {} }) {
                                     {isExpanded && (
                                         <div className="border-t border-champagne bg-ivory/60 p-5">
                                             <p className="mb-3 text-xs font-bold uppercase tracking-wider text-warmgray">
-                                                Vendor Lineup
+                                                Event Partner Lineup
                                             </p>
                                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                                 {(event.items ?? []).map((item) => (
@@ -187,7 +187,7 @@ export default function Index({ events = [], stats = {} }) {
                                                         </div>
                                                         <div className="min-w-0 flex-1">
                                                             <p className="truncate text-xs font-bold text-softcharcoal">
-                                                                {item.supplier?.business_name ?? item.supplier?.name ?? 'Supplier'}
+                                                                {item.supplier?.business_name ?? item.supplier?.name ?? 'Event Partner'}
                                                             </p>
                                                             <p className="truncate text-[10px] text-warmgray">{item.item_name}</p>
                                                             <p className="text-[10px] font-semibold text-champagnegold">₱{Number(item.unit_price).toLocaleString()}</p>
@@ -221,7 +221,7 @@ export default function Index({ events = [], stats = {} }) {
                                                     href={route('messages.index')}
                                                     className="rounded-xl border border-warmbeige bg-white px-3 py-1.5 text-xs font-semibold text-softcharcoal transition hover:bg-ivory"
                                                 >
-                                                    💬 Message Supplier
+                                                    💬 Message Event Partner
                                                 </Link>
                                             </div>
                                         </div>
@@ -234,13 +234,13 @@ export default function Index({ events = [], stats = {} }) {
                             <span className="text-4xl">🎊</span>
                             <h3 className="mt-3 text-base font-bold text-softcharcoal">No events yet</h3>
                             <p className="mt-1 text-sm text-warmgray">
-                                Start planning your dream event by booking suppliers.
+                                Start planning your dream event by booking event partners.
                             </p>
                             <Link
                                 href={route('customer.suppliers.index')}
                                 className="mt-4 inline-flex items-center gap-2 rounded-xl bg-champagnegold px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-darkgold"
                             >
-                                🔍 Find Suppliers
+                                🔍 Find Event Partners
                             </Link>
                         </div>
                     )}

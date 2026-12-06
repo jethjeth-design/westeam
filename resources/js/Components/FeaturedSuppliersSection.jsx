@@ -5,8 +5,8 @@ export default function FeaturedSuppliersSection({
     featuredSuppliers = [],
     eventCategories = [],
     isActive = true,
-    title = 'Featured Suppliers',
-    subtitle = 'Verified premier suppliers with exemplary ratings and proven event execution.',
+    title = 'Featured Event Partners',
+    subtitle = 'Verified premier event partners with exemplary ratings and proven event execution.',
     isCustomer = false,
 }) {
     if (isActive === false) return null;
@@ -72,7 +72,7 @@ export default function FeaturedSuppliersSection({
                         <div className="hidden sm:flex items-center gap-2">
                             <button
                                 onClick={prevSupplierSlide}
-                                aria-label="Previous Suppliers"
+                                aria-label="Previous Event Partners"
                                 className="w-9 h-9 rounded-full bg-white border border-[#DCC9A8] hover:border-[#C99632] hover:bg-[#EFE7D8] text-[#24221E] flex items-center justify-center transition-all duration-200 shadow-xs active:scale-95 cursor-pointer"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -81,7 +81,7 @@ export default function FeaturedSuppliersSection({
                             </button>
                             <button
                                 onClick={nextSupplierSlide}
-                                aria-label="Next Suppliers"
+                                aria-label="Next Event Partners"
                                 className="w-9 h-9 rounded-full bg-white border border-[#DCC9A8] hover:border-[#C99632] hover:bg-[#EFE7D8] text-[#24221E] flex items-center justify-center transition-all duration-200 shadow-xs active:scale-95 cursor-pointer"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -95,7 +95,7 @@ export default function FeaturedSuppliersSection({
                         href={viewAllUrl}
                         className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#C99632] hover:text-[#A87520] group"
                     >
-                        <span>View All Suppliers</span>
+                        <span>View All Event Partners</span>
                         <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                         </svg>
@@ -227,16 +227,16 @@ export default function FeaturedSuppliersSection({
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </div>
-                    <h3 className="font-serif font-bold text-lg text-[#24221E]">No Featured Suppliers Available</h3>
+                    <h3 className="font-serif font-bold text-lg text-[#24221E]">No Featured Event Partners Available</h3>
                     <p className="text-xs sm:text-sm text-[#77736C] max-w-md mx-auto mt-1">
-                        Our featured suppliers list is being updated by the curation team.
+                        Our featured event partners list is being updated by the curation team.
                     </p>
                     <div className="mt-5 flex items-center justify-center gap-3">
                         <Link
                             href={viewAllUrl}
                             className="px-6 py-2.5 rounded-full bg-[#C99632] text-white font-bold text-xs uppercase tracking-wider hover:bg-[#A87520] transition-colors shadow-xs"
                         >
-                            Browse All Suppliers
+                            Browse All Event Partners
                         </Link>
                     </div>
                 </div>

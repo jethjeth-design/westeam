@@ -49,7 +49,7 @@ export default function Register({ bookingPackage = null, bookingItem = null }) 
                         href={route('supplier.register')}
                         className="flex-1 rounded-xl py-2 text-center text-xs font-medium text-[#77736C] transition-colors hover:text-[#24221E]"
                     >
-                        Supplier Account
+                        Event Partner Account
                     </Link>
                 </div>
             )}

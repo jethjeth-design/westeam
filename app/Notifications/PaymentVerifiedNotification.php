@@ -43,7 +43,7 @@ class PaymentVerifiedNotification extends Notification
         $booking = $this->payment->booking;
         $ref = $booking->booking_reference ?? ('#BK-'.$booking->id);
         $amountFormatted = '₱'.number_format($this->payment->amount, 2);
-        $supplierName = $this->payment->supplier?->supplierProfile?->business_name ?? ($this->payment->supplier?->name ?? 'Supplier');
+        $supplierName = $this->payment->supplier?->supplierProfile?->business_name ?? ($this->payment->supplier?->name ?? 'Event Partner');
 
         return [
             'title' => "Payment Verified for {$ref}",

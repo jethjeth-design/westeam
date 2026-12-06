@@ -79,7 +79,7 @@ export default function Index({
 
     return (
         <DashboardLayout>
-            <Head title="My Portfolio - Supplier Dashboard" />
+            <Head title="My Portfolio - Event Partner Dashboard" />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-8">
                 {/* Notification Flash */}
@@ -397,7 +397,7 @@ export default function Index({
                         <p className="mt-1 max-w-sm text-xs text-warmgray">
                             {search || selectedCategory !== 'all' || selectedStatus !== 'all'
                                 ? 'No projects match your current filters. Try adjusting your search query.'
-                                : 'Start building your supplier portfolio! Upload photos of past events to impress prospective customers.'}
+                                : 'Start building your event partner portfolio! Upload photos of past events to impress prospective customers.'}
                         </p>
                         <div className="mt-6 flex gap-3">
                             <Link

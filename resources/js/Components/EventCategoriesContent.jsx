@@ -28,7 +28,7 @@ export default function EventCategoriesContent({ categories = [], isCustomer = f
                         Event Categories
                     </h1>
                     <p className="mt-3 text-sm sm:text-base text-[#77736C] max-w-2xl mx-auto">
-                        Choose from a variety of events and find the perfect suppliers, packages, and services for your special occasion.
+                        Choose from a variety of events and find the perfect event partners, packages, and services for your special occasion.
                     </p>
                 </div>
             </div>
@@ -117,7 +117,7 @@ export default function EventCategoriesContent({ categories = [], isCustomer = f
                                 Every Event Deserves Special Attention
                             </h2>
                             <p className="text-xs sm:text-sm text-[#DFDAD4] leading-relaxed mb-6">
-                                We help you create meaningful and memorable moments with the right suppliers and services.
+                                We help you create meaningful and memorable moments with the right event partners and services.
                             </p>
                             <Link
                                 href={explorePackagesHref}

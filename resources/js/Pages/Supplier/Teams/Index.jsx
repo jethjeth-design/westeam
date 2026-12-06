@@ -38,7 +38,7 @@ export default function Index({ coordinatedTeams = [], myMemberships = [] }) {
 
     return (
         <DashboardLayout>
-            <Head title="My Teams - Supplier Collaboration" />
+            <Head title="My Teams - Event Partner Collaboration" />
 
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 {/* Header with Title & Action */}
@@ -51,7 +51,7 @@ export default function Index({ coordinatedTeams = [], myMemberships = [] }) {
                             My Teams
                         </h1>
                         <p className="mt-1 text-sm text-warmgray">
-                            Build your dream team by collaborating with other trusted suppliers and offer complete event packages.
+                            Build your dream team by collaborating with other trusted event partners and offer complete event packages.
                         </p>
                     </div>
 
@@ -77,7 +77,7 @@ export default function Index({ coordinatedTeams = [], myMemberships = [] }) {
                                     You have {pendingInvitations.length} Pending Team Invitation{pendingInvitations.length > 1 ? 's' : ''}!
                                 </h3>
                                 <p className="text-xs text-warmgray">
-                                    Other suppliers invited you to join their team and collaborate on event packages.
+                                    Other event partners invited you to join their team and collaborate on event packages.
                                 </p>
                             </div>
                         </div>
@@ -255,7 +255,7 @@ export default function Index({ coordinatedTeams = [], myMemberships = [] }) {
                                     You don't have any team yet.
                                 </h3>
                                 <p className="mx-auto mt-1 max-w-md text-sm text-warmgray">
-                                    Build a team by collaborating with other registered suppliers. Combine photography, catering, styling, and more into unified packages.
+                                    Build a team by collaborating with other registered event partners. Combine photography, catering, styling, and more into unified packages.
                                 </p>
                                 <button
                                     type="button"
@@ -373,7 +373,7 @@ export default function Index({ coordinatedTeams = [], myMemberships = [] }) {
                             <span className="text-2xl">🛡️</span>
                             <h3 className="mt-2 text-sm font-bold text-white">Build Trust</h3>
                             <p className="mt-1 text-xs text-white/70">
-                                Collaborate with trusted and verified suppliers on the platform.
+                                Collaborate with trusted and verified event partners on the platform.
                             </p>
                         </div>
                         <div className="rounded-2xl bg-white/10 p-5 backdrop-blur-xs">
@@ -443,7 +443,7 @@ export default function Index({ coordinatedTeams = [], myMemberships = [] }) {
                                     rows="3"
                                     value={data.description}
                                     onChange={(e) => setData('description', e.target.value)}
-                                    placeholder="A trusted team of professional suppliers to deliver complete wedding events."
+                                    placeholder="A trusted team of professional event partners to deliver complete wedding events."
                                     className="mt-1 w-full rounded-xl border border-warmbeige px-3.5 py-2.5 text-sm shadow-xs outline-none focus:border-champagnegold focus:ring-2 focus:ring-champagne"
                                 />
                                 {errors.description && (

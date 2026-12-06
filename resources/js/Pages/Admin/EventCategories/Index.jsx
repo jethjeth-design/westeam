@@ -139,7 +139,7 @@ export default function Index({ categories }) {
                         </h1>
 
                         <p className="mt-1 text-sm text-warmgray">
-                            Manage the event categories available to suppliers.
+                            Manage the event categories available to event partners.
                         </p>
                     </div>
 
@@ -399,7 +399,7 @@ export default function Index({ categories }) {
                                 <p className="mt-1 text-sm text-warmgray">
                                     {editingCategory
                                         ? 'Update the event category information.'
-                                        : 'Create a new category for supplier packages.'}
+                                        : 'Create a new category for event partner packages.'}
                                 </p>
                             </div>
 
@@ -566,7 +566,7 @@ export default function Index({ categories }) {
                                             </div>
 
                                             <div className="text-xs text-warmgray">
-                                                Suppliers can select active
+                                                Event partners can select active
                                                 categories when creating packages.
                                             </div>
                                         </div>

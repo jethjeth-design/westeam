@@ -146,9 +146,9 @@ export default function Index({ bookings, upcomingBooking }) {
             case 'team_package':
                 return '👥 Team Package';
             case 'supplier_package':
-                return '📦 Supplier Package';
+                return '📦 Event Partner Package';
             case 'multi_supplier':
-                return '🤖 Multi-Supplier AI';
+                return '🤖 Multi-Partner AI';
             default:
                 return '🛠️ Single Service';
         }
@@ -171,7 +171,7 @@ export default function Index({ bookings, upcomingBooking }) {
                             My Bookings
                         </h1>
                         <p className="mt-1 text-sm text-warmgray">
-                            Track vendor booking confirmations, pay required GCash downpayments directly, and verify balances.
+                            Track event partner booking confirmations, pay required GCash downpayments directly, and verify balances.
                         </p>
                     </div>
 
@@ -179,7 +179,7 @@ export default function Index({ bookings, upcomingBooking }) {
                         href={route('customer.suppliers.index')}
                         className="inline-flex items-center gap-2 rounded-xl bg-champagnegold px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-darkgold active:scale-95"
                     >
-                        <span>+ Book More Suppliers</span>
+                        <span>+ Book More Event Partners</span>
                     </Link>
                 </div>
 
@@ -216,7 +216,7 @@ export default function Index({ bookings, upcomingBooking }) {
                                     <div className="flex items-center gap-1.5">
                                         <span>👥</span>
                                         <span className="font-semibold text-white">
-                                            {upcomingBooking.items?.length || 0} Supplier Service(s)
+                                            {upcomingBooking.items?.length || 0} Event Partner Service(s)
                                         </span>
                                     </div>
                                 </div>
@@ -290,14 +290,14 @@ export default function Index({ bookings, upcomingBooking }) {
                             <h3 className="mt-4 text-base font-bold text-softcharcoal">No bookings found</h3>
                             <p className="mt-1 text-xs text-warmgray">
                                 {statusFilter === 'all'
-                                    ? "You haven't requested any supplier bookings yet."
+                                    ? "You haven't requested any event partner bookings yet."
                                     : `No bookings currently under '${statusFilter}' status.`}
                             </p>
                             <Link
                                 href={route('customer.suppliers.index')}
                                 className="mt-5 inline-flex items-center gap-2 rounded-xl bg-champagnegold px-5 py-2.5 text-xs font-bold text-white transition hover:bg-darkgold"
                             >
-                                Explore Verified Suppliers
+                                Explore Verified Event Partners
                             </Link>
                         </div>
                     ) : (
@@ -405,8 +405,8 @@ export default function Index({ bookings, upcomingBooking }) {
                                         <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/60 p-3 text-xs text-amber-800">
                                             <span className="text-base">⏳</span>
                                             <div>
-                                                <span className="font-bold">Awaiting Supplier Acceptance:</span>{' '}
-                                                <span>The supplier's GCash QR code and downpayment option will appear here once the supplier accepts your reservation.</span>
+                                                <span className="font-bold">Awaiting Event Partner Acceptance:</span>{' '}
+                                                <span>The event partner's GCash QR code and downpayment option will appear here once the event partner accepts your reservation.</span>
                                             </div>
                                         </div>
                                     )}
@@ -419,7 +419,7 @@ export default function Index({ bookings, upcomingBooking }) {
                                                     <span className="text-lg">⚠️</span>
                                                     <div>
                                                         <p className="font-black text-red-800">
-                                                            Downpayment Proof Declined by Supplier
+                                                            Downpayment Proof Declined by Event Partner
                                                         </p>
                                                         <p className="mt-0.5 text-red-700 italic">
                                                             "{rejectedPayment.rejection_reason || 'Please provide a valid reference number and clear screenshot receipt.'}"
@@ -449,7 +449,7 @@ export default function Index({ bookings, upcomingBooking }) {
                                                         Downpayment Submitted (Pending Verification)
                                                     </p>
                                                     <p className="text-[11px] text-amber-800">
-                                                        The supplier has been notified and is verifying your GCash payment proof.
+                                                        The event partner has been notified and is verifying your GCash payment proof.
                                                     </p>
                                                 </div>
                                             </div>
@@ -492,7 +492,7 @@ export default function Index({ bookings, upcomingBooking }) {
                                                     {isTeamPackage
                                                         ? `Team Package Services (${booking.items.length})`
                                                         : isMultiSupplier
-                                                        ? `Multiple Suppliers & Services (${booking.items.length})`
+                                                        ? `Multiple Event Partners & Services (${booking.items.length})`
                                                         : 'Booked Service'}
                                                 </span>
                                                 {isTeamPackage && booking.team?.coordinator && (
@@ -528,7 +528,7 @@ export default function Index({ bookings, upcomingBooking }) {
                                                                             {item.item_name}
                                                                         </h4>
                                                                         <p className="text-[11px] text-warmgray">
-                                                                            Supplier: <strong className="text-softcharcoal">{itemSupplier?.supplier_profile?.business_name || itemSupplier?.name || 'Vendor'}</strong>
+                                                                            Event Partner: <strong className="text-softcharcoal">{itemSupplier?.supplier_profile?.business_name || itemSupplier?.name || 'Event Partner'}</strong>
                                                                         </p>
                                                                     </div>
                                                                     <span className="font-black text-softcharcoal shrink-0">
@@ -589,7 +589,7 @@ export default function Index({ bookings, upcomingBooking }) {
                                                                         )
                                                                     ) : (
                                                                         <span className="text-[10px] text-warmgray italic">
-                                                                            QR unlocks upon supplier acceptance
+                                                                            QR unlocks upon event partner acceptance
                                                                         </span>
                                                                     )}
                                                                 </div>

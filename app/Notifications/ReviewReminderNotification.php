@@ -24,7 +24,7 @@ class ReviewReminderNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $supplierName = $this->bookingItem->supplier->supplierProfile->business_name ?? ($this->bookingItem->supplier->name ?? 'your supplier');
+        $supplierName = $this->bookingItem->supplier->supplierProfile->business_name ?? ($this->bookingItem->supplier->name ?? 'your event partner');
         $subject = "⭐ How was your event? Share your review for {$supplierName}";
 
         $actionUrl = route('customer.bookings.show', ['booking' => $this->booking->id ?? 1]);

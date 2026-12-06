@@ -430,7 +430,7 @@ export default function BusinessProfileForm({
                                 Portfolio Preview
                             </h3>
                             <p className="mt-0.5 text-xs text-warmgray">
-                                Recent photos displayed on your public supplier profile.
+                                Recent photos displayed on your public event partner profile.
                             </p>
 
                             {/* 4 Image Thumbnails Grid */}
@@ -494,7 +494,7 @@ export default function BusinessProfileForm({
                                 </span>
                                 <div>
                                     <h2 className="text-sm font-bold text-softcharcoal">
-                                        Supplier Categories
+                                        Event Partner Categories
                                     </h2>
                                     <p className="text-xs text-warmgray">
                                         Manage the categories that best describe your business.

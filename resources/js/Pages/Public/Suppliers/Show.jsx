@@ -51,9 +51,9 @@ export default function SupplierShow({ supplier }) {
     };
 
     return (
-        <PublicLayout title={`${profile.business_name} - Supplier Profile`}>
+        <PublicLayout title={`${profile.business_name} - Event Partner Profile`}>
             <Head>
-                <meta name="description" content={profile.description || `${profile.business_name} on Event & Wedding Supplier Management.`} />
+                <meta name="description" content={profile.description || `${profile.business_name} on Event & Wedding Partner Management.`} />
             </Head>
 
             {/* Hero Cover Banner */}
@@ -74,7 +74,7 @@ export default function SupplierShow({ supplier }) {
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
-                        <span>Back to Suppliers</span>
+                        <span>Back to Event Partners</span>
                     </Link>
                 </div>
             </div>

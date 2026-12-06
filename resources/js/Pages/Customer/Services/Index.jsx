@@ -116,7 +116,7 @@ export default function Index({
                             Browse Event & Wedding Services
                         </h1>
                         <p className="mt-1 text-xs sm:text-sm text-[#77736C] max-w-2xl leading-relaxed">
-                            Discover tailored services from approved suppliers—from photography and videography to catering, hair & makeup, styling, and coordination.
+                            Discover tailored services from approved event partners—from photography and videography to catering, hair & makeup, styling, and coordination.
                         </p>
                     </div>
 
@@ -150,7 +150,7 @@ export default function Index({
                                 type="text"
                                 value={search}
                                 onChange={(e) => handleSearchChange(e.target.value)}
-                                placeholder="Search by service or vendor..."
+                                placeholder="Search by service or event partner..."
                                 className="w-full rounded-xl border border-[#DCC9A8] bg-[#F8F5EF]/60 py-2.5 pl-10 pr-8 text-xs text-[#24221E] outline-none transition focus:border-[#C99632] focus:bg-white focus:ring-2 focus:ring-[#C99632]/20"
                             />
                             {search && (
@@ -183,7 +183,7 @@ export default function Index({
                             onChange={(e) => handleSupplierChange(e.target.value)}
                             className="rounded-xl border border-[#DCC9A8] bg-[#F8F5EF]/60 px-3.5 py-2.5 text-xs text-[#24221E] outline-none transition focus:border-[#C99632] focus:bg-white focus:ring-2 focus:ring-[#C99632]/20"
                         >
-                            <option value="all">All Approved Suppliers</option>
+                            <option value="all">All Approved Event Partners</option>
                             {approvedSuppliers.map((sup) => (
                                 <option key={sup.user_id} value={sup.user_id}>
                                     {sup.business_name}
@@ -246,7 +246,7 @@ export default function Index({
                         {serviceList.map((service) => {
                             const supplier = service.supplier;
                             const profile = supplier?.supplier_profile || supplier?.supplierProfile;
-                            const businessName = profile?.business_name || supplier?.name || 'Verified Supplier';
+                            const businessName = profile?.business_name || supplier?.name || 'Verified Event Partner';
                             const picture = getProfilePicture(profile);
 
                             return (
@@ -314,7 +314,7 @@ export default function Index({
                                                     </p>
                                                 ) : (
                                                     <p className="text-[10px] text-[#77736C] truncate mt-0.5">
-                                                        Verified Event Supplier
+                                                        Verified Event Partner
                                                     </p>
                                                 )}
                                             </div>
@@ -359,7 +359,7 @@ export default function Index({
                         </div>
                         <h3 className="mt-4 text-base font-bold text-[#24221E]">No services match your filters</h3>
                         <p className="mt-1 text-xs text-[#77736C] max-w-md mx-auto">
-                            Try adjusting your search criteria, category selection, or price range to explore more available vendor services.
+                            Try adjusting your search criteria, category selection, or price range to explore more available event partner services.
                         </p>
                         <button
                             type="button"

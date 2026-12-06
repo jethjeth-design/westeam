@@ -106,7 +106,7 @@ export default function Index({
                             Reviews & Ratings Moderation
                         </h1>
                         <p className="mt-1 text-sm text-warmgray">
-                            Monitor customer ratings, verify genuine feedback, and moderate reviews across all suppliers.
+                            Monitor customer ratings, verify genuine feedback, and moderate reviews across all event partners.
                         </p>
                     </div>
                 </div>
@@ -164,7 +164,7 @@ export default function Index({
                                 type="text"
                                 value={search}
                                 onChange={(e) => handleSearch(e.target.value)}
-                                placeholder="Search by customer, supplier, service name, or feedback text..."
+                                placeholder="Search by customer, event partner, service name, or feedback text..."
                                 className="w-full rounded-xl border border-warmbeige bg-ivory/50 py-2.5 pl-10 pr-4 text-xs text-softcharcoal outline-none transition focus:border-champagnegold focus:bg-white focus:ring-2 focus:ring-champagne"
                             />
                         </div>
@@ -208,7 +208,7 @@ export default function Index({
                             <thead className="border-b border-champagne bg-ivory/70 text-[11px] font-bold uppercase tracking-wider text-warmgray">
                                 <tr>
                                     <th className="px-6 py-4">Customer</th>
-                                    <th className="px-6 py-4">Supplier</th>
+                                    <th className="px-6 py-4">Event Partner</th>
                                     <th className="px-6 py-4">Booked Item</th>
                                     <th className="px-6 py-4">Rating</th>
                                     <th className="px-6 py-4">Review & Comment</th>
@@ -235,7 +235,7 @@ export default function Index({
                                                 <div className="font-bold text-softcharcoal">
                                                     {review.supplier?.supplier_profile?.business_name ||
                                                         review.supplier?.name ||
-                                                        'Supplier'}
+                                                        'Event Partner'}
                                                 </div>
                                                 <div className="text-[11px] text-warmgray">
                                                     {review.supplier?.email}

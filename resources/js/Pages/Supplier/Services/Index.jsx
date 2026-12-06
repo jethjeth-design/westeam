@@ -146,7 +146,7 @@ export default function Index({ services = [], categories = [] }) {
 
     return (
         <DashboardLayout>
-            <Head title="Services - Supplier Dashboard" />
+            <Head title="Services - Event Partner Dashboard" />
 
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 {/* Page Header */}
@@ -154,7 +154,7 @@ export default function Index({ services = [], categories = [] }) {
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="rounded-md bg-champagne px-2.5 py-0.5 text-xs font-bold text-darkgold">
-                                🛠️ Supplier Offerings
+                                🛠️ Event Partner Offerings
                             </span>
                         </div>
                         <h1 className="mt-2 text-3xl font-black tracking-tight text-softcharcoal">Services</h1>
@@ -183,7 +183,7 @@ export default function Index({ services = [], categories = [] }) {
                             <div>
                                 <h2 className="text-base font-bold text-softcharcoal">Standalone Services & Bundles</h2>
                                 <p className="mt-0.5 text-xs text-softcharcoal">
-                                    Services are individual offerings that customers can book individually, through AI bundles, or as part of solo and multi-vendor team packages.
+                                    Services are individual offerings that customers can book individually, through AI bundles, or as part of solo and multi-partner team packages.
                                 </p>
                             </div>
                         </div>

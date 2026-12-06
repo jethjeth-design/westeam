@@ -49,7 +49,7 @@ class SupplierCategoryController extends Controller
 
         return back()->with(
             'success',
-            'Supplier category created successfully.'
+            'Event partner category created successfully.'
         );
     }
 
@@ -84,7 +84,7 @@ class SupplierCategoryController extends Controller
 
         return back()->with(
             'success',
-            'Supplier category updated successfully.'
+            'Event partner category updated successfully.'
         );
     }
 
@@ -96,7 +96,7 @@ class SupplierCategoryController extends Controller
 
         return back()->with(
             'success',
-            'Supplier category deleted successfully.'
+            'Event partner category deleted successfully.'
         );
     }
 }

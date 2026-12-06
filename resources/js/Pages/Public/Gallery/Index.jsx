@@ -6,7 +6,7 @@ export default function GalleryIndex({ portfolios, pills = [], filters = {} }) {
     return (
         <PublicLayout title="Our Gallery">
             <Head>
-                <meta name="description" content="Explore beautiful moments captured by our talented event and wedding suppliers." />
+                <meta name="description" content="Explore beautiful moments captured by our talented event and wedding partners." />
             </Head>
 
             <GalleryContent

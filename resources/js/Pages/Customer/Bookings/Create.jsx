@@ -20,7 +20,7 @@ export default function Create({
                 item_id: initialItem.item_id || null,
                 item_name: initialItem.item_name || 'Selected Service',
                 unit_price: Number(initialItem.unit_price || 0),
-                supplier_name: initialItem.supplier_name || 'Supplier',
+                supplier_name: initialItem.supplier_name || 'Event Partner',
             },
         ];
     }, [initialItem]);
@@ -119,8 +119,8 @@ export default function Create({
                         allAvailable: allOk,
                         suppliers: res.data.suppliers || [],
                         message: allOk
-                            ? 'All selected suppliers are available on this date!'
-                            : 'One or more suppliers are unavailable or booked on this date.',
+                            ? 'All selected event partners are available on this date!'
+                            : 'One or more event partners are unavailable or booked on this date.',
                     });
                 })
                 .catch(() => {
@@ -145,7 +145,7 @@ export default function Create({
     const addServiceItem = (service) => {
         const supplierUser = service.supplier;
         const profile = supplierUser?.supplier_profile || supplierUser?.supplierProfile;
-        const supplierName = profile?.business_name || supplierUser?.name || 'Verified Supplier';
+        const supplierName = profile?.business_name || supplierUser?.name || 'Verified Event Partner';
 
         const newItem = {
             supplier_id: service.supplier_id,
@@ -166,7 +166,7 @@ export default function Create({
         const profile = supplierUser?.supplier_profile || supplierUser?.supplierProfile;
         const supplierName = isTeam
             ? `${pkg.team.name} (Team Package)`
-            : profile?.business_name || supplierUser?.name || 'Verified Supplier';
+            : profile?.business_name || supplierUser?.name || 'Verified Event Partner';
 
         const newItem = {
             supplier_id: supplierUser?.id,
@@ -214,7 +214,7 @@ export default function Create({
                                 Book Your Event
                             </h1>
                             <p className="text-xs sm:text-sm text-[#77736C] mt-1">
-                                Complete your reservation request with verified suppliers. You will be redirected to your bookings center upon submission.
+                                Complete your reservation request with verified event partners. You will be redirected to your bookings center upon submission.
                             </p>
                         </div>
 
@@ -271,7 +271,7 @@ export default function Create({
                                                         </h4>
                                                     </div>
                                                     <p className="text-xs text-[#77736C] mt-0.5">
-                                                        Vendor: <strong className="text-[#24221E]">{item.supplier_name}</strong>
+                                                        Event Partner: <strong className="text-[#24221E]">{item.supplier_name}</strong>
                                                     </p>
                                                 </div>
 
@@ -380,7 +380,7 @@ export default function Create({
                                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                                         </svg>
-                                        <span>Checking supplier schedule availability for this date...</span>
+                                        <span>Checking event partner schedule availability for this date...</span>
                                     </div>
                                 )}
 
@@ -400,7 +400,7 @@ export default function Create({
                                                     <span>Date Conflict Detected</span>
                                                 </div>
                                                 <p className="text-[11px] text-red-700">
-                                                    {availabilityState.message} Overlapping reservations or supplier unavailability prevent booking on this day.
+                                                    {availabilityState.message} Overlapping reservations or event partner unavailability prevent booking on this day.
                                                 </p>
                                             </div>
                                         )}
@@ -478,7 +478,12 @@ export default function Create({
                                     <div className="flex justify-between text-[#77736C]">
                                         <span>Booking Type:</span>
                                         <span className="font-bold uppercase text-[#A87520]">
-                                            {data.booking_type.replace('_', ' ')}
+                                            {({
+                                                service: 'Service',
+                                                supplier_package: 'Event Partner Package',
+                                                team_package: 'Team Package',
+                                                multi_supplier: 'Multi-Partner',
+                                            }[data.booking_type] || data.booking_type.replace('_', ' '))}
                                         </span>
                                     </div>
                                     <div className="flex justify-between text-[#77736C]">
@@ -499,7 +504,7 @@ export default function Create({
                                         </span>
                                     </div>
                                     <p className="text-[11px] text-[#77736C] mt-1 leading-relaxed">
-                                        * No immediate payment is charged. Upon supplier acceptance, a verified GCash downpayment request will be generated.
+                                        * No immediate payment is charged. Upon event partner acceptance, a verified GCash downpayment request will be generated.
                                     </p>
                                 </div>
 
@@ -524,7 +529,7 @@ export default function Create({
 
                                 <div className="p-3 rounded-2xl bg-[#F8F5EF] border border-[#EFE7D8] text-[11px] text-[#77736C] space-y-1">
                                     <p className="font-bold text-[#24221E]">✓ Seamless Booking Workflow</p>
-                                    <p>After submission, you will be redirected to your bookings list where you can monitor supplier confirmations and progress.</p>
+                                    <p>After submission, you will be redirected to your bookings list where you can monitor event partner confirmations and progress.</p>
                                 </div>
                             </div>
                         </div>
@@ -585,7 +590,7 @@ export default function Create({
                         <div className="flex-1 overflow-y-auto divide-y divide-[#EFE7D8] pr-1 space-y-1">
                             {addItemTab === 'services' && (
                                 availableServices.map((service) => {
-                                    const supplierName = service.supplier?.supplier_profile?.business_name || service.supplier?.name || 'Verified Supplier';
+                                    const supplierName = service.supplier?.supplier_profile?.business_name || service.supplier?.name || 'Verified Event Partner';
                                     return (
                                         <div
                                             key={service.id}
@@ -621,7 +626,7 @@ export default function Create({
                                     const isTeam = Boolean(pkg.team_id && pkg.team);
                                     const supplierName = isTeam
                                         ? pkg.team.name
-                                        : pkg.supplier?.supplier_profile?.business_name || pkg.supplier?.name || 'Verified Supplier';
+                                        : pkg.supplier?.supplier_profile?.business_name || pkg.supplier?.name || 'Verified Event Partner';
                                     return (
                                         <div
                                             key={pkg.id}

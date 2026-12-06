@@ -20,7 +20,7 @@ export default function Index({ packages, filters = {} }) {
                 <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-warmgray">📦 Admin</span>
                     <h1 className="mt-1 text-2xl font-extrabold text-softcharcoal">All Packages</h1>
-                    <p className="mt-0.5 text-sm text-warmgray">Browse all supplier and team packages on the platform.</p>
+                    <p className="mt-0.5 text-sm text-warmgray">Browse all event partner and team packages on the platform.</p>
                 </div>
 
                 <form onSubmit={handleSearch} className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -28,7 +28,7 @@ export default function Index({ packages, filters = {} }) {
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search package or supplier..."
+                        placeholder="Search package or event partner..."
                         className="w-full rounded-xl border border-warmbeige px-3 py-2 text-sm shadow-xs outline-none focus:border-champagnegold focus:ring-2 focus:ring-champagne sm:w-64"
                     />
                     <select
@@ -51,7 +51,7 @@ export default function Index({ packages, filters = {} }) {
                             <table className="w-full min-w-[600px] text-left text-sm">
                                 <thead className="border-b border-champagne bg-ivory">
                                     <tr>
-                                        {['Package Name', 'Supplier', 'Category', 'Price', 'Type', 'Team', 'Status'].map((h) => (
+                                        {['Package Name', 'Event Partner', 'Category', 'Price', 'Type', 'Team', 'Status'].map((h) => (
                                             <th key={h} className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-warmgray">{h}</th>
                                         ))}
                                     </tr>

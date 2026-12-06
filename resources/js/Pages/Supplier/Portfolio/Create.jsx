@@ -123,7 +123,7 @@ export default function Create({ categories = [] }) {
 
     return (
         <DashboardLayout>
-            <Head title="Create Portfolio Project - Supplier Dashboard" />
+            <Head title="Create Portfolio Project - Event Partner Dashboard" />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-10">
                 {/* Header & Back Link */}

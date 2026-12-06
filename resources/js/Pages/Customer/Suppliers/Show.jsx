@@ -15,7 +15,7 @@ export default function Show({
     ratingStats = { average: 0, count: 0, distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } },
 }) {
     const profile = supplier?.supplier_profile || supplier?.supplierProfile || null;
-    const businessName = profile?.business_name || supplier?.name || 'Event Supplier';
+    const businessName = profile?.business_name || supplier?.name || 'Event Partner';
     const supplierCategories = profile?.categories || [];
     const fbUrl = profile?.facebook_url || profile?.facebook_page;
 
@@ -115,7 +115,7 @@ export default function Show({
 
     return (
         <DashboardLayout>
-            <Head title={`${businessName} — Supplier Profile`} />
+            <Head title={`${businessName} — Event Partner Profile`} />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-8">
                 {/* Back Button */}
@@ -125,7 +125,7 @@ export default function Show({
                         className="inline-flex items-center gap-2 rounded-xl border border-warmbeige bg-white px-3.5 py-2 text-xs font-bold text-softcharcoal shadow-2xs transition hover:bg-ivory"
                     >
                         <span>←</span>
-                        <span>Back to Suppliers</span>
+                        <span>Back to Event Partners</span>
                     </Link>
                 </div>
 

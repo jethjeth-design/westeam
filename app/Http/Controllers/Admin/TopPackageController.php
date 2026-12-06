@@ -109,9 +109,9 @@ class TopPackageController extends Controller
                 'criteria' => $metrics['criteria'],
                 'supplier' => [
                     'id' => $supplier?->id,
-                    'name' => $supplier?->name ?? 'Unknown Supplier',
+                    'name' => $supplier?->name ?? 'Unknown Event Partner',
                     'email' => $supplier?->email,
-                    'business_name' => $supplierProfile?->business_name ?: ($supplier?->name ?? 'Supplier'),
+                    'business_name' => $supplierProfile?->business_name ?: ($supplier?->name ?? 'Event Partner'),
                     'contact_number' => $supplierProfile?->contact_number,
                     'profile_picture_url' => $supplierProfile?->profile_picture_url,
                     'status' => $supplierProfile?->status ?? 'pending',

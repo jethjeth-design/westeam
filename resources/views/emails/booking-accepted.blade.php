@@ -1,13 +1,16 @@
 @extends('emails.layouts.master', [
-    'subject' => $subject ?? '✓ Booking Confirmed',
-    'headerCategory' => 'Booking Confirmed',
+    'subject' => $subject ?? '✓ Booking Accepted',
+    'headerCategory' => 'Booking Accepted',
     'headerDate' => now()->format('F j, Y')
 ])
 
 @section('content')
 @php
     $customerName = $booking->customer->name ?? $recipientName ?? 'Valued Customer';
-    $supplierName = $bookingItem->supplier->supplierProfile->business_name ?? ($bookingItem->supplier->name ?? 'Your Supplier');
+    $isTeam = $isTeamBooking ?? ($booking->booking_type === 'team_package');
+    $supplierName = $isTeam
+        ? ($booking->team?->name ?? $booking->team?->coordinator?->supplierProfile?->business_name ?? $booking->team?->coordinator?->name ?? 'Your Event Partner Team')
+        : ($bookingItem->supplier->supplierProfile->business_name ?? ($bookingItem->supplier->name ?? 'Your Event Partner'));
     $location = $booking->event_location ?? 'To be announced';
     $eventType = $booking->event_name ?? 'Special Celebration';
     $eventDate = $booking->event_date ? (is_string($booking->event_date) ? date('F j, Y', strtotime($booking->event_date)) : $booking->event_date->format('F j, Y')) : 'Date pending';
@@ -15,8 +18,18 @@
         $eventDate .= ' • ' . $booking->event_time;
     }
     $itemName = $bookingItem->item_name ?? 'Reserved Event Package/Service';
-    $itemPrice = '₱' . number_format($bookingItem->unit_price ?? $booking->total_amount, 2);
+    $bookingAmountValue = $isTeam
+        ? (float) $booking->total_amount
+        : (float) ($bookingItem->unit_price ?? $booking->total_amount);
+    $itemPrice = '₱' . number_format($bookingAmountValue, 2);
     $ref = $booking->booking_reference ?? ('#BK-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT));
+
+    $downpaymentPct = isset($downpaymentPercentage) ? (int) $downpaymentPercentage : (int) ($bookingItem->supplier?->paymentSetting?->downpayment_percentage ?? 20);
+    $downpaymentVal = isset($requiredDownpayment)
+        ? (float) $requiredDownpayment
+        : ($downpaymentPct > 0 ? round($bookingAmountValue * ($downpaymentPct / 100), 2) : 0.0);
+    $downpaymentFormatted = '₱' . number_format($downpaymentVal, 2);
+    $activePaymentSetting = $paymentSetting ?? $bookingItem->supplier?->paymentSetting;
 @endphp
 
 <!-- GREETING & SUMMARY HEADER CARD -->
@@ -42,7 +55,7 @@
                             Great news, {{ $customerName }}!
                         </div>
                         <div style="font-size: 13.5px; color: #586071; line-height: 1.5; margin-top: 6px;">
-                            Your booking request with <strong>{{ $supplierName }}</strong> has been officially <span style="color: #16A34A; font-weight: 700;">accepted & confirmed</span>.
+                            Your booking request with <strong>{{ $supplierName }}</strong> has been <span style="color: #16A34A; font-weight: 700;">accepted</span>. Please review your booking summary and next payment steps below.
                         </div>
                     </td>
                 </tr>
@@ -55,7 +68,7 @@
                 <tr>
                     <td>
                         <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase; letter-spacing: 0.5px;">
-                            Booking ID
+                            Booking Reference
                         </div>
                         <div style="font-size: 16px; font-weight: 800; color: #C09D62; margin-top: 2px; font-family: monospace; letter-spacing: 0.5px;">
                             {{ $ref }}
@@ -78,20 +91,25 @@
     <tr>
         <td valign="top">
             <div style="font-size: 11px; font-weight: 700; color: #16A34A; text-transform: uppercase; letter-spacing: 0.8px;">
-                ✓ Confirmed Reservation
+                ✓ Accepted Booking
             </div>
             <div style="font-size: 16px; font-weight: 800; color: #1E232F; margin-top: 4px;">
                 {{ $itemName }}
             </div>
             <div style="font-size: 12.5px; color: #64748B; margin-top: 2px;">
-                Provided by <strong>{{ $supplierName }}</strong>
+                Event Partner: <strong>{{ $supplierName }}</strong>
             </div>
         </td>
         <td valign="middle" align="right" style="padding-left: 15px;">
-            <div style="font-size: 11px; font-weight: 600; color: #64748B; text-transform: uppercase;">Amount</div>
+            <div style="font-size: 11px; font-weight: 600; color: #64748B; text-transform: uppercase;">Booking Amount</div>
             <div style="font-size: 18px; font-weight: 800; color: #16A34A; margin-top: 2px;">
                 {{ $itemPrice }}
             </div>
+            @if($downpaymentVal > 0)
+            <div style="font-size: 11.5px; font-weight: 700; color: #92400E; margin-top: 4px;">
+                Required Downpayment ({{ $downpaymentPct }}%): {{ $downpaymentFormatted }}
+            </div>
+            @endif
         </td>
     </tr>
 </table>
@@ -119,7 +137,7 @@
                 <tr>
                     <td width="28" valign="top" style="padding-right: 8px;"><span style="font-size: 16px; color: #C09D62;">📍</span></td>
                     <td valign="top">
-                        <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase;">Location</div>
+                        <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase;">Event Location</div>
                         <div style="font-size: 13.5px; font-weight: 700; color: #2D3142; margin-top: 2px;">{{ $location }}</div>
                     </td>
                 </tr>
@@ -132,7 +150,7 @@
                 <tr>
                     <td width="28" valign="top" style="padding-right: 8px;"><span style="font-size: 16px; color: #C09D62;">📅</span></td>
                     <td valign="top">
-                        <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase;">Event Schedule</div>
+                        <div style="font-size: 11px; font-weight: 600; color: #8F95A3; text-transform: uppercase;">Event Date & Schedule</div>
                         <div style="font-size: 13.5px; font-weight: 700; color: #2D3142; margin-top: 2px;">{{ $eventDate }}</div>
                     </td>
                 </tr>
@@ -148,6 +166,41 @@
                     </td>
                 </tr>
             </table>
+        </td>
+    </tr>
+</table>
+
+<!-- NEXT PAYMENT STEPS BOX -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 22px; background-color: #FDF9F3; border: 1.5px solid #E5D6BD; border-radius: 12px; padding: 16px 20px;">
+    <tr>
+        <td valign="top">
+            <div style="font-size: 12px; font-weight: 800; color: #78582A; text-transform: uppercase; letter-spacing: 0.6px;">
+                💳 Next Payment Steps
+            </div>
+            @if($downpaymentVal > 0)
+            <div style="font-size: 13.5px; color: #1E232F; margin-top: 6px; line-height: 1.5;">
+                To officially confirm and lock in your event date, please submit your required downpayment of <strong>{{ $downpaymentFormatted }}</strong> ({{ $downpaymentPct }}% of {{ $itemPrice }}).
+            </div>
+            @else
+            <div style="font-size: 13.5px; color: #1E232F; margin-top: 6px; line-height: 1.5;">
+                To finalize your reservation of <strong>{{ $itemPrice }}</strong>, please complete your payment in your customer dashboard.
+            </div>
+            @endif
+
+            @if($activePaymentSetting && $activePaymentSetting->is_active && !empty($activePaymentSetting->gcash_number))
+            <div style="margin-top: 10px; padding: 10px 12px; background-color: #FFFFFF; border: 1px solid #EFE4D2; border-radius: 8px; font-size: 12.5px; color: #2D3142;">
+                <strong>GCash Account:</strong> {{ $activePaymentSetting->gcash_name ?? $supplierName }} — <strong>{{ $activePaymentSetting->gcash_number }}</strong>
+                @if(!empty($activePaymentSetting->instructions))
+                <div style="font-size: 12px; color: #586071; margin-top: 4px;">{{ $activePaymentSetting->instructions }}</div>
+                @endif
+            </div>
+            @endif
+
+            <div style="font-size: 12.5px; color: #4A453E; line-height: 1.65; margin-top: 10px;">
+                1. Click <strong>View Booking in Customer Dashboard</strong> below.<br>
+                2. Send your payment via GCash and take a screenshot of the receipt.<br>
+                3. Upload your GCash payment proof and reference number so {{ $supplierName }} can verify it and mark your booking as <strong>Confirmed</strong>.
+            </div>
         </td>
     </tr>
 </table>
@@ -172,11 +225,11 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 24px; margin-bottom: 20px;">
     <tr>
         <td align="center" style="text-align: center;">
-            <a href="{{ $actionUrl ?? url('/customer/bookings') }}" class="btn-primary" style="background-color: #4E6E58; color: #FFFFFF; border-radius: 8px; padding: 14px 36px; font-weight: 700; font-size: 14.5px; display: inline-block; text-decoration: none;">
-                View Booking Details →
+            <a href="{{ $actionUrl ?? route('customer.bookings.show', $booking->id) }}" class="btn-primary" style="background-color: #4E6E58; color: #FFFFFF; border-radius: 8px; padding: 14px 36px; font-weight: 700; font-size: 14.5px; display: inline-block; text-decoration: none;">
+                View Booking in Customer Dashboard →
             </a>
             <div style="font-size: 11.5px; color: #8F95A3; margin-top: 10px;">
-                You can message the supplier directly or manage schedule updates anytime.
+                You can submit your payment proof, message the event partner, or track booking updates anytime.
             </div>
         </td>
     </tr>

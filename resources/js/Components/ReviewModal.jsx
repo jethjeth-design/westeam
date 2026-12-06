@@ -13,7 +13,7 @@ export default function ReviewModal({
     const supplierName =
         bookingItem.supplier?.supplier_profile?.business_name ||
         bookingItem.supplier?.name ||
-        'Supplier';
+        'Event Partner';
 
     const { data, setData, post, processing, errors, reset } = useForm({
         booking_item_id: bookingItem.id,

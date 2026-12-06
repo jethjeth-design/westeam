@@ -71,7 +71,7 @@ class PackageController extends Controller
         ]);
 
         $supplierProfile = $package->supplier?->supplierProfile;
-        abort_if(! $supplierProfile || $supplierProfile->status !== 'approved', 404, 'Supplier is not approved.');
+        abort_if(! $supplierProfile || $supplierProfile->status !== 'approved', 404, 'Event partner is not approved.');
 
         return Inertia::render('Public/Packages/Show', [
             'package' => $package,

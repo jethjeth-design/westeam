@@ -120,7 +120,7 @@ export default function AvailabilityIndex({
 
     return (
         <DashboardLayout>
-            <Head title="Supplier Availability & Calendar - Westeam" />
+            <Head title="Event Partner Availability & Calendar - Westeam" />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-10">
                 {/* ── Top Header ── */}

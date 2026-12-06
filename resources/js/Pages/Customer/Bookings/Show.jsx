@@ -216,7 +216,7 @@ export default function Show({ booking }) {
                             href={route('messages.index')}
                             className="rounded-xl bg-champagnegold px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-darkgold transition"
                         >
-                            💬 Contact Suppliers
+                            💬 Contact Event Partners
                         </Link>
                     </div>
                 </div>
@@ -226,8 +226,8 @@ export default function Show({ booking }) {
                     <div className="mt-6 flex items-center gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs text-amber-800">
                         <span className="text-lg">⏳</span>
                         <div>
-                            <span className="font-bold">Awaiting Supplier Confirmation:</span>{' '}
-                            <span>The supplier is reviewing your booking request. Once accepted, you will receive instructions and the GCash QR code here to secure your booking with a downpayment.</span>
+                            <span className="font-bold">Awaiting Event Partner Confirmation:</span>{' '}
+                            <span>The event partner is reviewing your booking request. Once accepted, you will receive instructions and the GCash QR code here to secure your booking with a downpayment.</span>
                         </div>
                     </div>
                 )}
@@ -239,7 +239,7 @@ export default function Show({ booking }) {
                                 <span className="text-xl">⚠️</span>
                                 <div>
                                     <h4 className="font-black text-red-800">
-                                        Previous Payment Declined by Supplier
+                                        Previous Payment Declined by Event Partner
                                     </h4>
                                     <p className="mt-0.5 text-red-700 italic">
                                         "{rejectedPayment.rejection_reason || 'Please provide a valid reference number and clear screenshot receipt.'}"
@@ -269,7 +269,7 @@ export default function Show({ booking }) {
                             <div>
                                 <h4 className="font-black">Downpayment Submitted (Pending Verification)</h4>
                                 <p className="text-[11px] text-amber-800">
-                                    Your GCash receipt has been uploaded and is waiting for supplier verification. Booking will become Confirmed once approved.
+                                    Your GCash receipt has been uploaded and is waiting for event partner verification. Booking will become Confirmed once approved.
                                 </p>
                             </div>
                         </div>
@@ -304,10 +304,10 @@ export default function Show({ booking }) {
                         {/* Booked Services Card */}
                         <div className="overflow-hidden rounded-3xl border border-warmbeige/80 bg-white p-6 shadow-xs sm:p-8">
                             <h2 className="text-lg font-bold text-softcharcoal">
-                                Reserved Services & Suppliers ({booking.items?.length || 0})
+                                Reserved Services & Event Partners ({booking.items?.length || 0})
                             </h2>
                             <p className="mt-1 text-xs text-warmgray">
-                                Real-time status, supplier downpayment QR access, and verified receipts.
+                                Real-time status, event partner downpayment QR access, and verified receipts.
                             </p>
 
                             <div className="mt-6 space-y-4">
@@ -335,7 +335,7 @@ export default function Show({ booking }) {
                                                         </span>
                                                     </div>
                                                     <p className="mt-0.5 text-xs text-warmgray">
-                                                        Supplier:{' '}
+                                                        Event Partner:{' '}
                                                         <strong className="text-softcharcoal">
                                                             {itemSupplier?.supplier_profile?.business_name ||
                                                                 itemSupplier?.name}
@@ -442,7 +442,7 @@ export default function Show({ booking }) {
                                             {/* Rejection Reason Notice */}
                                             {item.status === 'rejected' && item.rejection_reason && (
                                                 <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
-                                                    <p className="font-bold">Supplier Decline Reason:</p>
+                                                    <p className="font-bold">Event Partner Decline Reason:</p>
                                                     <p className="mt-0.5 text-red-700 italic">
                                                         "{item.rejection_reason}"
                                                     </p>
@@ -676,7 +676,7 @@ export default function Show({ booking }) {
                         </h3>
                         <p className="mt-2 text-xs text-warmgray">
                             Are you sure you want to cancel booking{' '}
-                            <strong>{booking.booking_reference}</strong>? The suppliers will be notified immediately.
+                            <strong>{booking.booking_reference}</strong>? The event partners will be notified immediately.
                         </p>
 
                         <div className="mt-6 flex justify-end gap-3">

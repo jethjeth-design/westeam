@@ -139,7 +139,7 @@ export default function Index({ bookingItems, teamBookings }) {
 
     return (
         <DashboardLayout>
-            <Head title="Booking Requests - Supplier Dashboard" />
+            <Head title="Booking Requests - Event Partner Dashboard" />
 
             <div className="min-h-screen bg-ivory/60 p-4 sm:p-6 lg:p-10">
                 {/* Header */}
@@ -147,7 +147,7 @@ export default function Index({ bookingItems, teamBookings }) {
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="rounded-md bg-champagne px-2.5 py-0.5 text-xs font-bold text-darkgold">
-                                💼 Supplier Orders
+                                💼 Event Partner Orders
                             </span>
                         </div>
                         <h1 className="mt-2 text-3xl font-black tracking-tight text-softcharcoal">
@@ -340,7 +340,7 @@ export default function Index({ bookingItems, teamBookings }) {
                 {activeTab === 'teams' && (
                     <div className="mt-8 space-y-6">
                         <div className="rounded-2xl border border-champagne bg-champagne/50 p-4 text-xs text-indigo-900">
-                            💡 <strong>Team Coordinator Notice:</strong> You are the designated Coordinator for the team(s) below. Accepting or declining a team package updates the booking for all collaborating suppliers.
+                            💡 <strong>Team Coordinator Notice:</strong> You are the designated Coordinator for the team(s) below. Accepting or declining a team package updates the booking for all collaborating event partners.
                         </div>
 
                         {teamBookings?.length === 0 ? (
@@ -537,7 +537,7 @@ export default function Index({ bookingItems, teamBookings }) {
                                     required
                                     value={rejectionReason}
                                     onChange={(e) => setRejectionReason(e.target.value)}
-                                    placeholder="e.g. One or more key team suppliers are unavailable on this date..."
+                                    placeholder="e.g. One or more key team event partners are unavailable on this date..."
                                     className="mt-1.5 w-full rounded-xl border border-warmbeige p-3 text-xs text-softcharcoal shadow-xs focus:border-red-500 focus:ring-2 focus:ring-red-100"
                                 />
                             </div>

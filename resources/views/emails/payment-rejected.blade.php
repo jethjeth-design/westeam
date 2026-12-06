@@ -7,7 +7,7 @@
 @section('content')
 @php
     $customerName = $payment->customer->name ?? 'Valued Customer';
-    $supplierName = $payment->supplier->name ?? 'Supplier';
+    $supplierName = $payment->supplier->name ?? 'Event Partner';
     $booking = $payment->booking;
     $ref = $booking->booking_reference ?? ('#BK-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT));
     $paymentAmount = '₱' . number_format($payment->amount, 2);
@@ -71,7 +71,7 @@
     <tr>
         <td style="padding: 16px 20px;">
             <div style="font-size: 12px; font-weight: 800; color: #991B1B; text-transform: uppercase; letter-spacing: 0.5px;">
-                Supplier Reason for Rejection:
+                Event Partner Reason for Rejection:
             </div>
             <div style="font-size: 14px; color: #7F1D1D; font-weight: 600; margin-top: 6px; line-height: 1.5;">
                 “{{ $rejectionReason }}”

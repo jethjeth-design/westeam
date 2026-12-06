@@ -268,7 +268,7 @@ export default function PublicPackagesSection({
                             Browse Event &amp; Wedding Packages
                         </h2>
                         <p className="mt-1.5 text-xs sm:text-sm text-[#77736C] max-w-2xl leading-relaxed">
-                            Complete turnkey event packages combining styling, photography, catering, and planning from top suppliers and multi-vendor teams.
+                            Complete turnkey event packages combining styling, photography, catering, and planning from top event partners and multi-partner teams.
                         </p>
                     </div>
                 </div>
@@ -300,7 +300,7 @@ export default function PublicPackagesSection({
                                     : 'bg-[#F8F5EF] text-[#24221E] hover:bg-[#EFE7D8]'
                             }`}
                         >
-                            Individual Vendor Packages
+                            Individual Event Partner Packages
                         </button>
                         <button
                             type="button"
@@ -377,10 +377,10 @@ export default function PublicPackagesSection({
                         <select
                             value={selectedSupplier}
                             onChange={(e) => handleSupplierChange(e.target.value)}
-                            aria-label="Filter by Supplier or Coordinator"
+                            aria-label="Filter by Event Partner or Coordinator"
                             className="rounded-xl border border-[#DCC9A8] bg-[#F8F5EF]/60 px-3.5 py-2.5 text-xs text-[#24221E] outline-none transition focus:border-[#C99632] focus:bg-white focus:ring-2 focus:ring-[#C99632]/20"
                         >
-                            <option value="all">All Suppliers &amp; Coordinators</option>
+                            <option value="all">All Event Partners &amp; Coordinators</option>
                             {approvedSuppliers.map((sup) => (
                                 <option key={sup.user_id} value={sup.user_id}>
                                     {sup.business_name}
@@ -447,7 +447,7 @@ export default function PublicPackagesSection({
                             const profile = supplier?.supplier_profile || supplier?.supplierProfile;
                             const businessName = isTeam
                                 ? `${pkg.team.name} (Team Package)`
-                                : profile?.business_name || supplier?.name || 'Verified Supplier';
+                                : profile?.business_name || supplier?.name || 'Verified Event Partner';
                             const coordinatorName = profile?.business_name || supplier?.name;
                             const picture = getProfilePicture(profile);
                             const imageUrl = getPackageImage(pkg);
@@ -566,8 +566,8 @@ export default function PublicPackagesSection({
                                                     </p>
                                                     <p className="text-[10px] text-[#77736C] truncate">
                                                         {isTeam
-                                                            ? `Coordinated by ${coordinatorName} • ${acceptedMembers.length + 1} vendors`
-                                                            : profile?.address || 'Verified Supplier'}
+                                                            ? `Coordinated by ${coordinatorName} • ${acceptedMembers.length + 1} partners`
+                                                            : profile?.address || 'Verified Event Partner'}
                                                     </p>
                                                 </div>
                                             </div>
@@ -607,8 +607,8 @@ export default function PublicPackagesSection({
                         </h3>
                         <p className="mt-1 text-xs text-[#77736C] max-w-md mx-auto">
                             {hasActiveFilters
-                                ? 'Try resetting your filters or selecting a different package category or vendor.'
-                                : 'Approved suppliers and teams have not published any active packages yet. Please check back soon.'}
+                                ? 'Try resetting your filters or selecting a different package category or event partner.'
+                                : 'Approved event partners and teams have not published any active packages yet. Please check back soon.'}
                         </p>
                         {hasActiveFilters && (
                             <button
@@ -655,7 +655,7 @@ export default function PublicPackagesSection({
                 const modalIsTeam = Boolean(activePackageModal.team_id && activePackageModal.team);
                 const modalSupplier = activePackageModal.supplier || activePackageModal.team?.coordinator;
                 const modalProfile = modalSupplier?.supplier_profile || modalSupplier?.supplierProfile;
-                const modalCoordinatorName = modalProfile?.business_name || modalSupplier?.name || 'Verified Supplier';
+                const modalCoordinatorName = modalProfile?.business_name || modalSupplier?.name || 'Verified Event Partner';
                 const modalInclusions = formatInclusions(activePackageModal.inclusions);
                 const modalServices = activePackageModal.services || [];
 
@@ -757,7 +757,7 @@ export default function PublicPackagesSection({
                                         href={getSupplierUrl(modalSupplier?.id)}
                                         className="rounded-xl border border-[#DCC9A8] bg-white px-4 py-2 text-xs font-bold text-[#24221E] hover:bg-[#EFE7D8] transition"
                                     >
-                                        {modalIsTeam ? 'View Team Coordinator' : 'View Supplier Profile'}
+                                        {modalIsTeam ? 'View Team Coordinator' : 'View Event Partner Profile'}
                                     </Link>
                                     <button
                                         type="button"

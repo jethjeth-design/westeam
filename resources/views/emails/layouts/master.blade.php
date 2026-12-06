@@ -157,7 +157,7 @@
                                                 EWS TEAM
                                             </div>
                                             <div style="font-size: 10px; font-weight: 600; color: #8F95A3; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px;">
-                                                EVENT & WEDDING SUPPLIER
+                                                EVENT & WEDDING PARTNER
                                             </div>
                                         </td>
                                     </tr>
@@ -247,7 +247,7 @@
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 20px;">
                         <tr>
                             <td align="center" style="font-size: 11px; color: #9AA0AC; line-height: 1.5;">
-                                &copy; {{ date('Y') }} EWS Team — Event & Wedding Supplier Platform. All rights reserved.<br>
+                                &copy; {{ date('Y') }} EWS Team — Event & Wedding Partner Platform. All rights reserved.<br>
                                 You are receiving this automated email regarding your booking activities.
                             </td>
                         </tr>

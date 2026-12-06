@@ -133,7 +133,7 @@ export default function Index({
                             Browse Event & Wedding Packages
                         </h1>
                         <p className="mt-1 text-xs sm:text-sm text-[#77736C] max-w-2xl leading-relaxed">
-                            Complete turnkey event packages combining styling, photography, catering, and planning from top suppliers and multi-vendor teams.
+                            Complete turnkey event packages combining styling, photography, catering, and planning from top event partners and multi-partner teams.
                         </p>
                     </div>
 
@@ -182,7 +182,7 @@ export default function Index({
                                     : 'bg-[#F8F5EF] text-[#24221E] hover:bg-[#EFE7D8]'
                             }`}
                         >
-                            Individual Vendor Packages
+                            Individual Event Partner Packages
                         </button>
                         <button
                             type="button"
@@ -246,7 +246,7 @@ export default function Index({
                             onChange={(e) => handleSupplierChange(e.target.value)}
                             className="rounded-xl border border-[#DCC9A8] bg-[#F8F5EF]/60 px-3.5 py-2.5 text-xs text-[#24221E] outline-none transition focus:border-[#C99632] focus:bg-white focus:ring-2 focus:ring-[#C99632]/20"
                         >
-                            <option value="all">All Suppliers & Coordinators</option>
+                            <option value="all">All Event Partners & Coordinators</option>
                             {approvedSuppliers.map((sup) => (
                                 <option key={sup.user_id} value={sup.user_id}>
                                     {sup.business_name}
@@ -311,7 +311,7 @@ export default function Index({
                             const profile = supplier?.supplier_profile || supplier?.supplierProfile;
                             const businessName = isTeam
                                 ? `${pkg.team.name} (Team Package)`
-                                : profile?.business_name || supplier?.name || 'Verified Supplier';
+                                : profile?.business_name || supplier?.name || 'Verified Event Partner';
                             const coordinatorName = profile?.business_name || supplier?.name;
                             const picture = getProfilePicture(profile);
                             const imageUrl = getPackageImage(pkg);
@@ -425,8 +425,8 @@ export default function Index({
                                                     </p>
                                                     <p className="text-[10px] text-[#77736C] truncate">
                                                         {isTeam
-                                                            ? `Coordinated by ${coordinatorName} • ${acceptedMembers.length + 1} vendors`
-                                                            : profile?.address || 'Verified Supplier'}
+                                                            ? `Coordinated by ${coordinatorName} • ${acceptedMembers.length + 1} partners`
+                                                            : profile?.address || 'Verified Event Partner'}
                                                     </p>
                                                 </div>
                                             </div>
@@ -439,7 +439,7 @@ export default function Index({
                                             href={route('customer.suppliers.portfolio', supplier?.id || 1)}
                                             className="rounded-xl border border-[#DCC9A8] bg-white px-3.5 py-2 text-xs font-bold text-[#24221E] hover:bg-[#EFE7D8] transition"
                                         >
-                                            {isTeam ? 'Team Details' : 'View Supplier'}
+                                            {isTeam ? 'Team Details' : 'View Event Partner'}
                                         </Link>
 
                                         <Link
@@ -462,7 +462,7 @@ export default function Index({
                         </div>
                         <h3 className="mt-4 text-base font-bold text-[#24221E]">No packages match your search</h3>
                         <p className="mt-1 text-xs text-[#77736C] max-w-md mx-auto">
-                            Try resetting your filters or selecting a different package category or vendor.
+                            Try resetting your filters or selecting a different package category or event partner.
                         </p>
                         <button
                             type="button"

@@ -89,8 +89,8 @@ class NotificationService
 
         self::send(
             recipients: $admins,
-            title: 'New Supplier Registered',
-            message: "{$name} ({$email}) registered as a supplier and requires profile verification.",
+            title: 'New Event Partner Registered',
+            message: "{$name} ({$email}) registered as an event partner and requires profile verification.",
             actionUrl: route('admin.suppliers.index'),
             category: 'supplier',
             type: 'admin_new_supplier',
@@ -118,7 +118,7 @@ class NotificationService
 
         self::send(
             recipients: $admins,
-            title: 'Supplier Profile Updated',
+            title: 'Event Partner Profile Updated',
             message: "{$businessName} updated their profile details and resubmitted for verification.",
             actionUrl: route('admin.suppliers.show', $supplier->id),
             category: 'supplier',
@@ -170,7 +170,7 @@ class NotificationService
         }
 
         $customerName = $review->customer?->name ?: 'A customer';
-        $supplierName = $review->supplier?->supplierProfile?->business_name ?: ($review->supplier?->name ?: 'a supplier');
+        $supplierName = $review->supplier?->supplierProfile?->business_name ?: ($review->supplier?->name ?: 'an event partner');
 
         self::send(
             recipients: $admins,
@@ -383,8 +383,8 @@ class NotificationService
     {
         $title = $approved ? '🎉 Business Profile Approved!' : '⚠️ Business Profile Needs Attention';
         $message = $approved
-            ? 'Congratulations! Your Westeam supplier account has been approved. You can now publish packages and receive bookings.'
-            : 'Your supplier profile was declined.'.($reason ? " Note: {$reason}" : ' Please update your details and resubmit.');
+            ? 'Congratulations! Your Westeam event partner account has been approved. You can now publish packages and receive bookings.'
+            : 'Your event partner profile was declined.'.($reason ? " Note: {$reason}" : ' Please update your details and resubmit.');
 
         $actionUrl = $approved ? route('supplier.dashboard') : route('supplier.settings');
 
@@ -409,6 +409,34 @@ class NotificationService
     | CUSTOMER NOTIFICATIONS
     |--------------------------------------------------------------------------
     */
+
+    /**
+     * Customer: Booking request submitted (database notification).
+     */
+    public static function notifyCustomerBookingSubmitted(Booking $booking): void
+    {
+        if (! $booking->customer) {
+            return;
+        }
+
+        $ref = $booking->booking_reference ?: ('#BK-'.$booking->id);
+
+        self::send(
+            recipients: $booking->customer,
+            title: "Booking Request Submitted: {$ref}",
+            message: "Your booking request for '{$booking->event_name}' has been submitted and is waiting for event partner approval.",
+            actionUrl: route('customer.bookings.show', $booking->id),
+            category: 'booking',
+            type: 'customer_booking_submitted',
+            icon: '📅',
+            role: 'customer',
+            meta: [
+                'booking_id' => $booking->id,
+                'booking_reference' => $ref,
+                'event_name' => $booking->event_name,
+            ]
+        );
+    }
 
     /**
      * Customer: Booking accepted by supplier.
@@ -495,7 +523,7 @@ class NotificationService
         self::send(
             recipients: $payment->customer,
             title: "Payment Proof Submitted: {$ref}",
-            message: "Your {$amountFormatted} payment is now pending supplier verification.",
+            message: "Your {$amountFormatted} payment is now pending event partner verification.",
             actionUrl: route('customer.bookings.show', $booking->id),
             category: 'payment',
             type: 'customer_payment_submitted',
@@ -516,7 +544,7 @@ class NotificationService
         $booking = $payment->booking;
         $ref = $booking->booking_reference ?: ('#BK-'.$booking->id);
         $amountFormatted = '₱'.number_format((float) $payment->amount, 2);
-        $supplierName = $payment->supplier?->supplierProfile?->business_name ?: ($payment->supplier?->name ?: 'Supplier');
+        $supplierName = $payment->supplier?->supplierProfile?->business_name ?: ($payment->supplier?->name ?: 'Event Partner');
 
         self::send(
             recipients: $payment->customer,
@@ -541,7 +569,7 @@ class NotificationService
     {
         $booking = $payment->booking;
         $ref = $booking->booking_reference ?: ('#BK-'.$booking->id);
-        $supplierName = $payment->supplier?->supplierProfile?->business_name ?: ($payment->supplier?->name ?: 'Supplier');
+        $supplierName = $payment->supplier?->supplierProfile?->business_name ?: ($payment->supplier?->name ?: 'Event Partner');
         $reasonText = $reason ? ": {$reason}" : '. Please review and resubmit proof.';
 
         self::send(

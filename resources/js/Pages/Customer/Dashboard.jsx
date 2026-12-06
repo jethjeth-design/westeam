@@ -48,7 +48,7 @@ export default function Dashboard({
 
     return (
         <DashboardLayout>
-            <Head title="Customer Dashboard - Event & Wedding Supplier Management" />
+            <Head title="Customer Dashboard - Event & Wedding Partner Management" />
 
             <div className="w-full bg-[#F8F5EF] min-h-screen text-[#24221E] pb-24">
                 {/* ========================================================================= */}
@@ -67,7 +67,7 @@ export default function Dashboard({
                     <section className="relative z-20 -mt-8 sm:-mt-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                             {(highlights && highlights.length > 0 ? highlights : [
-                                { icon: 'shield-check', title: 'Trusted Suppliers', subtitle: 'Verified & Professional' },
+                                { icon: 'shield-check', title: 'Trusted Event Partners', subtitle: 'Verified & Professional' },
                                 { icon: 'sparkles', title: 'Quality Services', subtitle: 'Premium Experience' },
                                 { icon: 'calendar-check', title: 'Easy Booking', subtitle: 'Simple & Secure' },
                                 { icon: 'gift', title: 'Best Packages', subtitle: 'For Every Occasion' },
@@ -100,8 +100,8 @@ export default function Dashboard({
                     featuredSuppliers={featuredSuppliers}
                     eventCategories={eventCategories}
                     isActive={sections.featured_suppliers?.is_active !== false}
-                    title={sections.featured_suppliers?.title || 'Featured Suppliers'}
-                    subtitle={sections.featured_suppliers?.subtitle || 'Verified premier suppliers with exemplary ratings and proven event execution.'}
+                    title={sections.featured_suppliers?.title || 'Featured Event Partners'}
+                    subtitle={sections.featured_suppliers?.subtitle || 'Verified premier event partners with exemplary ratings and proven event execution.'}
                     isCustomer={true}
                 />
 

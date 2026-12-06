@@ -7,7 +7,7 @@
 @section('content')
 @php
     $customerName = $recipientName ?? $booking->customer->name ?? 'Valued Customer';
-    $supplierName = $bookingItem->supplier->supplierProfile->business_name ?? ($bookingItem->supplier->name ?? 'your supplier');
+    $supplierName = $bookingItem->supplier->supplierProfile->business_name ?? ($bookingItem->supplier->name ?? 'your event partner');
     $itemName = $bookingItem->item_name ?? 'Completed Service';
     $eventType = $booking->event_name ?? 'Celebration Event';
     $eventDate = $booking->event_date ? (is_string($booking->event_date) ? date('F j, Y', strtotime($booking->event_date)) : $booking->event_date->format('F j, Y')) : 'Recent event';
@@ -108,7 +108,7 @@
             <span style="font-size: 16px;">💡</span>
         </td>
         <td valign="top" style="font-size: 12.5px; color: #64748B; line-height: 1.5;">
-            Your feedback helps other couples & event organizers find trusted suppliers, while helping <strong>{{ $supplierName }}</strong> earn verified badges.
+            Your feedback helps other couples & event organizers find trusted event partners, while helping <strong>{{ $supplierName }}</strong> earn verified badges.
         </td>
     </tr>
 </table>
