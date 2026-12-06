@@ -18,14 +18,19 @@ class SupplierController extends Controller
         $query = SupplierProfile::with([
             'user',
             'categories',
+        ])->withCount([
+            'bookingItems',
+            'reviews',
         ]);
 
         // Search
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim((string) $request->search);
 
             $query->where(function ($q) use ($search) {
                 $q->where('business_name', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%")
+                    ->orWhere('contact_number', 'like', "%{$search}%")
                     ->orWhereHas('user', function ($userQuery) use ($search) {
                         $userQuery
                             ->where('name', 'like', "%{$search}%")
@@ -44,28 +49,38 @@ class SupplierController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $initialSupplier = null;
+        if ($request->filled('view')) {
+            $initialSupplier = SupplierProfile::with(['user', 'categories'])
+                ->withCount(['bookingItems', 'reviews'])
+                ->find($request->integer('view'));
+        }
+
         return Inertia::render('Admin/Suppliers/Index', [
             'suppliers' => $suppliers,
             'filters' => [
                 'search' => $request->search ?? '',
                 'status' => $request->status ?? 'all',
             ],
+            'stats' => [
+                'total' => SupplierProfile::count(),
+                'pending' => SupplierProfile::where('status', 'pending')->count(),
+                'approved' => SupplierProfile::where('status', 'approved')->count(),
+                'rejected' => SupplierProfile::where('status', 'rejected')->count(),
+            ],
+            'initialSupplier' => $initialSupplier,
         ]);
     }
 
     /**
-     * View supplier details.
+     * View supplier details by redirecting to the index modal view.
      */
-    public function show(SupplierProfile $supplier)
+    public function show(int $supplier)
     {
-        $supplier->load([
-            'user',
-            'categories',
-        ]);
+        $profile = SupplierProfile::find($supplier)
+            ?? SupplierProfile::where('user_id', $supplier)->firstOrFail();
 
-        return Inertia::render('Admin/Suppliers/Show', [
-            'supplier' => $supplier,
-        ]);
+        return redirect()->route('admin.suppliers.index', ['view' => $profile->id]);
     }
 
     /**
@@ -75,6 +90,7 @@ class SupplierController extends Controller
     {
         $supplier->update([
             'status' => 'approved',
+            'rejection_reason' => null,
         ]);
 
         if ($supplier->user) {

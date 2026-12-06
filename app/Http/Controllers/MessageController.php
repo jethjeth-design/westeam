@@ -81,7 +81,7 @@ class MessageController extends Controller
                         'id' => $u->id,
                         'name' => $u->name,
                         'business_name' => $u->supplierProfile?->business_name,
-                        'avatar' => $u->supplierProfile?->profile_picture ? Storage::url($u->supplierProfile->profile_picture) : null,
+                        'avatar' => $u->supplierProfile?->profile_picture ? Storage::url($u->supplierProfile->profile_picture) : $u->avatar_url,
                     ]),
                 ];
             })
@@ -112,7 +112,7 @@ class MessageController extends Controller
                         'id' => $msg->id,
                         'sender_id' => $msg->sender_id,
                         'sender_name' => $msg->sender?->supplierProfile?->business_name ?: $msg->sender?->name,
-                        'sender_avatar' => $msg->sender?->supplierProfile?->profile_picture ? Storage::url($msg->sender->supplierProfile->profile_picture) : null,
+                        'sender_avatar' => $msg->sender?->supplierProfile?->profile_picture ? Storage::url($msg->sender->supplierProfile->profile_picture) : $msg->sender?->avatar_url,
                         'body' => $msg->body,
                         'attachment_url' => $msg->attachment_url,
                         'attachment_name' => $msg->attachment_name,
@@ -137,7 +137,7 @@ class MessageController extends Controller
                         'name' => $p->user?->name,
                         'business_name' => $p->user?->supplierProfile?->business_name,
                         'role' => $p->role,
-                        'avatar' => $p->user?->supplierProfile?->profile_picture ? Storage::url($p->user->supplierProfile->profile_picture) : null,
+                        'avatar' => $p->user?->supplierProfile?->profile_picture ? Storage::url($p->user->supplierProfile->profile_picture) : $p->user?->avatar_url,
                     ]),
                 ];
             }

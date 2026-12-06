@@ -123,6 +123,9 @@ class HandleInertiaRequests extends Middleware
                         'name' => $user->name,
                         'email' => $user->email,
                         'role' => $user->role,
+                        'avatar' => $user->avatar,
+                        'avatar_url' => $user->avatar_url,
+                        'created_at' => $user->created_at?->toISOString(),
 
                         'supplier_profile' => $user->role === 'supplier'
                             ? $user->supplierProfile
