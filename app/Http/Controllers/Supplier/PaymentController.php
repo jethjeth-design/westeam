@@ -8,6 +8,7 @@ use App\Models\BookingItem;
 use App\Models\Payment;
 use App\Notifications\PaymentRejectedNotification;
 use App\Notifications\PaymentVerifiedNotification;
+use App\Services\ActivityLogService;
 use App\Services\GoogleCalendarService;
 use App\Services\NotificationService;
 use Carbon\Carbon;
@@ -222,6 +223,18 @@ class PaymentController extends Controller
             );
         }
 
+        ActivityLogService::log(
+            activityType: 'payment_verified',
+            description: "Verified payment #{$payment->id} of ₱".number_format((float) $payment->amount, 2)." (Ref: {$payment->reference_number}).",
+            user: $supplier,
+            request: $request,
+            metadata: [
+                'payment_id' => $payment->id,
+                'booking_id' => $payment->booking_id,
+                'amount' => (float) $payment->amount,
+            ]
+        );
+
         return back()->with('success', 'Payment of ₱'.number_format($payment->amount, 2).' has been verified successfully! Booking status is now Confirmed.');
     }
 
@@ -254,6 +267,18 @@ class PaymentController extends Controller
         } catch (\Throwable $e) {
             logger()->error('Payment rejection mail notification failed: '.$e->getMessage());
         }
+
+        ActivityLogService::log(
+            activityType: 'payment_rejected',
+            description: "Rejected payment #{$payment->id} of ₱".number_format((float) $payment->amount, 2)." (Ref: {$payment->reference_number}).",
+            user: $supplier,
+            request: $request,
+            metadata: [
+                'payment_id' => $payment->id,
+                'booking_id' => $payment->booking_id,
+                'amount' => (float) $payment->amount,
+            ]
+        );
 
         return back()->with('success', 'Payment has been rejected.');
     }

@@ -5,8 +5,33 @@ import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
-export default function Login({ status, canResetPassword, bookingPackage = null, bookingItem = null }) {
+function formatCountdown(totalSeconds) {
+    const safeSeconds = Math.max(0, totalSeconds);
+    const minutes = Math.floor(safeSeconds / 60);
+    const seconds = safeSeconds % 60;
+
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function formatRetryAt(isoString) {
+    if (!isoString) {
+        return null;
+    }
+
+    const parsed = new Date(isoString);
+    if (Number.isNaN(parsed.getTime())) {
+        return null;
+    }
+
+    return parsed.toLocaleTimeString([], {
+        hour: 'numeric',
+        minute: '2-digit',
+    });
+}
+
+export default function Login({ status, canResetPassword, bookingPackage = null, bookingItem = null, lockout = null }) {
     const { errors: pageErrors } = usePage().props;
     const pendingBooking = bookingItem || bookingPackage;
     const pendingParams = pendingBooking
@@ -24,7 +49,34 @@ export default function Login({ status, canResetPassword, bookingPackage = null,
         ...pendingParams,
     });
 
+    const [remainingSeconds, setRemainingSeconds] = useState(() =>
+        lockout?.locked ? Math.max(0, Number(lockout.seconds_remaining || 0)) : 0
+    );
+
+    useEffect(() => {
+        if (lockout?.locked) {
+            setRemainingSeconds(Math.max(0, Number(lockout.seconds_remaining || 0)));
+        } else {
+            setRemainingSeconds(0);
+        }
+    }, [lockout]);
+
+    useEffect(() => {
+        if (remainingSeconds <= 0) {
+            return undefined;
+        }
+
+        const timer = window.setInterval(() => {
+            setRemainingSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+        }, 1000);
+
+        return () => window.clearInterval(timer);
+    }, [remainingSeconds]);
+
     const emailError = errors.email || pageErrors?.email;
+    const isLockoutActive = Boolean(lockout?.locked && remainingSeconds > 0);
+    const isLockoutExpired = Boolean(lockout?.locked && remainingSeconds === 0);
+    const retryAtLabel = formatRetryAt(lockout?.retry_at);
 
     const submit = (e) => {
         e.preventDefault();
@@ -61,7 +113,37 @@ export default function Login({ status, canResetPassword, bookingPackage = null,
                 </div>
             )}
 
-            {(pageErrors?.error || (pageErrors?.email && !errors.email)) && (
+            {isLockoutActive && (
+                <div
+                    role="alert"
+                    className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-left text-sm text-amber-950 shadow-sm"
+                >
+                    <div className="flex items-start gap-3">
+                        <span className="mt-0.5 text-base" aria-hidden="true">🔒</span>
+                        <div className="flex-1 space-y-1">
+                            <p className="font-semibold text-amber-900">
+                                Login Temporarily Restricted
+                            </p>
+                            <p className="text-xs leading-relaxed text-amber-800">
+                                Too many consecutive failed login attempts ({lockout?.max_attempts ?? 5} max). Please try again
+                                {retryAtLabel ? ` at ${retryAtLabel}` : ''} (in{' '}
+                                <span className="font-mono font-bold text-amber-950">
+                                    {formatCountdown(remainingSeconds)}
+                                </span>
+                                ).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {isLockoutExpired && (
+                <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center text-xs font-medium text-emerald-700">
+                    Your temporary login restriction has expired. You may try signing in again.
+                </div>
+            )}
+
+            {!isLockoutActive && (pageErrors?.error || (pageErrors?.email && !errors.email)) && (
                 <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-center text-sm text-red-600">
                     {pageErrors.error || pageErrors.email}
                 </div>

@@ -110,8 +110,15 @@ export default function BusinessProfileForm({
         post(route('supplier.business-profile.update'), {
             forceFormData: true,
             preserveScroll: true,
+            onSuccess: () => {
+                setLogoPreview(null);
+                setCoverPreview(null);
+            },
         });
     };
+
+    const isApproved = profile?.status === 'approved';
+    const isRejected = profile?.status === 'rejected';
 
     const logoSrc = logoPreview || (profile?.profile_picture ? `/storage/${profile.profile_picture}` : null);
     const coverSrc = coverPreview || (profile?.cover_photo ? `/storage/${profile.cover_photo}` : null);
@@ -318,7 +325,7 @@ export default function BusinessProfileForm({
 
                                         <div>
                                             <label className="mb-1 block text-xs font-bold text-softcharcoal">
-                                                Location / Address <span className="text-red-500">*</span>
+                                                Address <span className="text-red-500">*</span>
                                             </label>
                                             <input
                                                 type="text"
@@ -614,12 +621,35 @@ export default function BusinessProfileForm({
                         </div>
 
                         {/* Admin Approval Notice */}
-                        <div className="flex items-start gap-3 rounded-2xl border border-warmbeige/80 bg-white p-4 shadow-xs">
-                            <span className="text-base text-warmgray">🔒</span>
-                            <p className="text-[11px] leading-relaxed text-warmgray">
-                                Changes will be saved and reflected on your public profile after approval by the admin.
-                            </p>
-                        </div>
+                        {isApproved ? (
+                            <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-xs">
+                                <span className="text-base text-emerald-600">✅</span>
+                                <p className="text-[11px] leading-relaxed text-emerald-900">
+                                    Your business profile is approved. Any updates you save will take effect immediately without requiring another admin approval.
+                                </p>
+                            </div>
+                        ) : isRejected ? (
+                            <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50/70 p-4 shadow-xs">
+                                <span className="text-base text-red-600">⚠️</span>
+                                <div className="space-y-1">
+                                    <p className="text-[11px] font-semibold leading-relaxed text-red-900">
+                                        Your profile requires updates. Saving your changes will resubmit your business profile for admin review.
+                                    </p>
+                                    {profile?.rejection_reason && (
+                                        <p className="text-[11px] leading-relaxed text-red-700">
+                                            Reason: {profile.rejection_reason}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex items-start gap-3 rounded-2xl border border-warmbeige/80 bg-white p-4 shadow-xs">
+                                <span className="text-base text-warmgray">🔒</span>
+                                <p className="text-[11px] leading-relaxed text-warmgray">
+                                    Your business profile is pending initial admin approval. Changes are saved and will be reflected on your public profile once approved by the admin.
+                                </p>
+                            </div>
+                        )}
 
                     </div>
 

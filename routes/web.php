@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityLogController as AdminActivityLogController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -94,6 +95,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/bookings', [AdminBookingController::class, 'index'])->name('admin.bookings.index');
     Route::get('/admin/schedules', [AdminScheduleController::class, 'index'])->name('admin.schedules.index');
     Route::get('/admin/packages', [AdminPackageController::class, 'index'])->name('admin.packages.index');
+    Route::get('/admin/activity-logs', [AdminActivityLogController::class, 'index'])->name('admin.activity-logs.index');
 
     // Admin Review Moderation
     Route::get('/admin/reviews', [AdminReviewController::class, 'index'])->name('admin.reviews.index');
@@ -259,7 +261,7 @@ Route::middleware(['auth', 'role:admin'])
     });
 
 // Supplier Profile
-Route::middleware(['auth'])
+Route::middleware(['auth', 'role:supplier'])
     ->prefix('supplier')
     ->name('supplier.')
     ->group(function () {
@@ -280,16 +282,6 @@ Route::middleware(['auth'])
             DashboardController::class,
             'index',
         ])->name('dashboard');
-
-        Route::get('/business-profile', [
-            SupplierProfileController::class,
-            'edit',
-        ])->name('business-profile.edit');
-
-        Route::post('/business-profile', [
-            SupplierProfileController::class,
-            'update',
-        ])->name('business-profile.update');
 
         // Approval required
         Route::middleware('supplier.approved')->group(function () {

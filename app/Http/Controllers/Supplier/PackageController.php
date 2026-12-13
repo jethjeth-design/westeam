@@ -7,6 +7,7 @@ use App\Models\EventCategory;
 use App\Models\Package;
 use App\Models\Service;
 use App\Models\Team;
+use App\Services\ActivityLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -150,6 +151,14 @@ class PackageController extends Controller
 
         $package->services()->sync($serviceIds);
 
+        ActivityLogService::log(
+            activityType: 'package_created',
+            description: "Created package '{$package->name}' (₱".number_format((float) $package->price, 2).').',
+            user: $request->user(),
+            request: $request,
+            metadata: ['package_id' => $package->id, 'price' => (float) $package->price]
+        );
+
         return redirect()
             ->route('supplier.packages.index')
             ->with('success', 'Package created successfully.');
@@ -256,6 +265,14 @@ class PackageController extends Controller
 
         $package->services()->sync($serviceIds);
 
+        ActivityLogService::log(
+            activityType: 'package_updated',
+            description: "Updated package '{$package->name}' (₱".number_format((float) $package->price, 2).').',
+            user: $request->user(),
+            request: $request,
+            metadata: ['package_id' => $package->id, 'price' => (float) $package->price]
+        );
+
         return redirect()
             ->route('supplier.packages.index')
             ->with('success', 'Package updated successfully.');
@@ -273,7 +290,17 @@ class PackageController extends Controller
             Storage::disk('public')->delete($oldPath);
         }
 
+        $packageId = $package->id;
+        $packageName = $package->name;
+
         $package->delete();
+
+        ActivityLogService::log(
+            activityType: 'package_deleted',
+            description: "Deleted package '{$packageName}'.",
+            user: Auth::user(),
+            metadata: ['package_id' => $packageId]
+        );
 
         return redirect()
             ->route('supplier.packages.index')

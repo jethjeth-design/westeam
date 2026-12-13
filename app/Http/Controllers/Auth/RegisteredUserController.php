@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use App\Services\BookingIntentService;
 use App\Services\NotificationService;
 use Illuminate\Auth\Events\Registered;
@@ -74,6 +75,13 @@ class RegisteredUserController extends Controller
 
         // Notify admin of new customer registration
         NotificationService::notifyAdminNewCustomer($user);
+
+        ActivityLogService::log(
+            activityType: 'account_registered',
+            description: "Customer account registered ({$user->email}).",
+            user: $user,
+            request: $request
+        );
 
         Auth::login($user);
 
@@ -159,6 +167,13 @@ class RegisteredUserController extends Controller
 
         // Notify admin of new supplier registration
         NotificationService::notifyAdminNewSupplier($user);
+
+        ActivityLogService::log(
+            activityType: 'account_registered',
+            description: "Event Partner account registered ({$user->email}).",
+            user: $user,
+            request: $request
+        );
 
         /*
         |--------------------------------------------------------------------------

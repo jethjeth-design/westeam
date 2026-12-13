@@ -60,6 +60,12 @@ export default function Dashboard({ stats = {}, recentBookings = [], bookingsByS
                             </Link>
                         )}
                         <Link
+                            href={route('admin.activity-logs.index')}
+                            className="inline-flex items-center gap-2 rounded-xl border border-warmbeige bg-white px-4 py-2.5 text-sm font-semibold text-softcharcoal shadow-xs transition hover:bg-champagne/40 active:scale-95"
+                        >
+                            🛡️ Activity Logs
+                        </Link>
+                        <Link
                             href={route('admin.bookings.index')}
                             className="inline-flex items-center gap-2 rounded-xl bg-champagnegold px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-darkgold active:scale-95"
                         >

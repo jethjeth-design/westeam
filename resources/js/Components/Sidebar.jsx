@@ -84,6 +84,7 @@ export default function Sidebar({ isOpen = false, onClose = () => { } }) {
         { name: 'Featured Event Partners', href: route('admin.featured-suppliers.index'), icon: '🌟' },
         { name: 'Top Packages', href: route('admin.top-packages.index'), icon: '🏆' },
         { name: 'Reviews & Ratings', href: '/admin/reviews', icon: '⭐' },
+        { name: 'Activity Logs', href: route('admin.activity-logs.index'), icon: '🛡️' },
         { name: 'Notifications', href: route('notifications.index'), icon: '🔔', badge: unreadNotificationsCount },
         { name: 'Reports', href: '/admin/reports', icon: '📈' },
     ];

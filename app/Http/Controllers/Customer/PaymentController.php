@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\SupplierPaymentSetting;
 use App\Notifications\PaymentSubmittedNotification;
+use App\Services\ActivityLogService;
 use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -191,6 +192,21 @@ class PaymentController extends Controller
             'status' => 'pending',
             'customer_notes' => $validated['customer_notes'] ?? null,
         ]);
+
+        $bookingRef = $booking->booking_reference ?: '#BK-'.$booking->id;
+
+        ActivityLogService::log(
+            activityType: 'payment_submitted',
+            description: "Submitted {$payment->payment_type} payment of ₱".number_format((float) $payment->amount, 2)." (Ref: {$payment->reference_number}) for booking {$bookingRef}.",
+            user: $customer,
+            request: $request,
+            metadata: [
+                'payment_id' => $payment->id,
+                'booking_id' => $booking->id,
+                'amount' => (float) $payment->amount,
+                'reference_number' => $payment->reference_number,
+            ]
+        );
 
         // Send Email & Database Notifications
         try {

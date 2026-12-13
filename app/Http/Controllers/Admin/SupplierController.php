@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SupplierProfile;
+use App\Services\ActivityLogService;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -86,7 +87,7 @@ class SupplierController extends Controller
     /**
      * Approve supplier.
      */
-    public function approve(SupplierProfile $supplier)
+    public function approve(Request $request, SupplierProfile $supplier)
     {
         $supplier->update([
             'status' => 'approved',
@@ -96,6 +97,19 @@ class SupplierController extends Controller
         if ($supplier->user) {
             NotificationService::notifySupplierAdminDecision($supplier->user, true);
         }
+
+        $businessName = $supplier->business_name ?: ($supplier->user?->name ?? 'Event Partner');
+
+        ActivityLogService::log(
+            activityType: 'supplier_approved',
+            description: "Approved Event Partner '{$businessName}' (User ID: {$supplier->user_id}).",
+            user: $request->user(),
+            request: $request,
+            metadata: [
+                'supplier_profile_id' => $supplier->id,
+                'supplier_user_id' => $supplier->user_id,
+            ]
+        );
 
         return back()->with(
             'success',
@@ -124,6 +138,20 @@ class SupplierController extends Controller
                 $validated['rejection_reason'] ?? null
             );
         }
+
+        $businessName = $supplier->business_name ?: ($supplier->user?->name ?? 'Event Partner');
+
+        ActivityLogService::log(
+            activityType: 'supplier_rejected',
+            description: "Rejected Event Partner '{$businessName}' (User ID: {$supplier->user_id}).",
+            user: $request->user(),
+            request: $request,
+            metadata: [
+                'supplier_profile_id' => $supplier->id,
+                'supplier_user_id' => $supplier->user_id,
+                'rejection_reason' => $validated['rejection_reason'] ?? null,
+            ]
+        );
 
         return back()->with(
             'success',

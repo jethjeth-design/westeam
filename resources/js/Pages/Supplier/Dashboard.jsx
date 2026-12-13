@@ -80,7 +80,7 @@ export default function Dashboard({
                                     </div>
                                 )}
                                 <Link
-                                    href={route('supplier.business-profile.edit')}
+                                    href={route('supplier.settings')}
                                     className="mt-3 inline-flex rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
                                 >
                                     Update Business Profile

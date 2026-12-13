@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Supplier\CalendarController;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use App\Services\BookingIntentService;
+use App\Services\LoginAttemptService;
 use App\Services\NotificationService;
+use Carbon\Carbon;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +31,27 @@ class GoogleAuthController extends Controller
     public function redirect(Request $request): RedirectResponse
     {
         $role = $request->query('role');
+
+        if (LoginAttemptService::isGoogleIpLocked($request->ip())) {
+            $seconds = LoginAttemptService::googleIpSecondsRemaining($request->ip());
+            $lockedUntil = LoginAttemptService::googleIpLockedUntil($request->ip());
+
+            ActivityLogService::recordFailedLogin(
+                user: null,
+                email: null,
+                request: $request,
+                isLockout: true,
+                authMethod: 'google',
+                lockedUntil: $lockedUntil?->toIso8601String()
+            );
+
+            return $this->redirectWithLockout(
+                $request,
+                $this->resolveFailureRedirectRoute(is_string($role) ? $role : null),
+                $seconds,
+                $lockedUntil
+            );
+        }
 
         if (is_string($role) && in_array($role, ['customer', 'supplier'], true)) {
             $request->session()->put('oauth_intended_role', $role);
@@ -51,6 +75,25 @@ class GoogleAuthController extends Controller
             return app(CalendarController::class)->callback($request);
         }
 
+        $intendedRole = $request->session()->get('oauth_intended_role');
+        $failureRoute = $this->resolveFailureRedirectRoute(is_string($intendedRole) ? $intendedRole : null);
+
+        if (LoginAttemptService::isGoogleIpLocked($request->ip())) {
+            $seconds = LoginAttemptService::googleIpSecondsRemaining($request->ip());
+            $lockedUntil = LoginAttemptService::googleIpLockedUntil($request->ip());
+
+            ActivityLogService::recordFailedLogin(
+                user: null,
+                email: null,
+                request: $request,
+                isLockout: true,
+                authMethod: 'google',
+                lockedUntil: $lockedUntil?->toIso8601String()
+            );
+
+            return $this->redirectWithLockout($request, $failureRoute, $seconds, $lockedUntil);
+        }
+
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (\Throwable $e) {
@@ -58,14 +101,27 @@ class GoogleAuthController extends Controller
                 'exception' => $e,
             ]);
 
-            $intendedRole = $request->session()->get('oauth_intended_role');
-            $redirectRoute = match ($intendedRole) {
-                'supplier' => 'supplier.register',
-                'customer' => 'register',
-                default => 'login',
-            };
+            $status = LoginAttemptService::recordGoogleIpFailure($request->ip());
 
-            return redirect()->route($redirectRoute)->withErrors([
+            ActivityLogService::recordFailedLogin(
+                user: null,
+                email: null,
+                request: $request,
+                isLockout: $status['is_locked'],
+                authMethod: 'google',
+                lockedUntil: $status['locked_until']?->toIso8601String()
+            );
+
+            if ($status['is_locked']) {
+                return $this->redirectWithLockout(
+                    $request,
+                    $failureRoute,
+                    $status['seconds_remaining'],
+                    $status['locked_until']
+                );
+            }
+
+            return redirect()->route($failureRoute)->withErrors([
                 'email' => 'Unable to authenticate with Google. Please try again.',
             ]);
         }
@@ -74,9 +130,57 @@ class GoogleAuthController extends Controller
         $googleEmail = (string) $googleUser->getEmail();
 
         if (empty($googleId) || empty($googleEmail)) {
+            $status = LoginAttemptService::recordGoogleIpFailure($request->ip());
+
+            ActivityLogService::recordFailedLogin(
+                user: null,
+                email: $googleEmail ?: null,
+                request: $request,
+                isLockout: $status['is_locked'],
+                authMethod: 'google',
+                lockedUntil: $status['locked_until']?->toIso8601String()
+            );
+
+            if ($status['is_locked']) {
+                return $this->redirectWithLockout(
+                    $request,
+                    'login',
+                    $status['seconds_remaining'],
+                    $status['locked_until']
+                );
+            }
+
             return redirect()->route('login')->withErrors([
                 'email' => 'Your Google account did not return a valid identifier or email address.',
             ]);
+        }
+
+        $normalizedEmail = LoginAttemptService::normalizeEmail($googleEmail);
+
+        // Locate any existing account early so lockouts and audit logs resolve user context.
+        $existingUser = User::where('google_id', $googleId)->first()
+            ?? User::where('email', $googleEmail)->first()
+            ?? User::where('email', $normalizedEmail)->first();
+
+        $lockedEmail = $existingUser && LoginAttemptService::isLockedOut($existingUser->email)
+            ? $existingUser->email
+            : (LoginAttemptService::isLockedOut($normalizedEmail) ? $normalizedEmail : null);
+
+        if ($lockedEmail !== null) {
+            $request->session()->forget('oauth_intended_role');
+            $seconds = LoginAttemptService::secondsRemaining($lockedEmail);
+            $lockedUntil = LoginAttemptService::lockedUntil($lockedEmail);
+
+            ActivityLogService::recordFailedLogin(
+                user: $existingUser,
+                email: $normalizedEmail,
+                request: $request,
+                isLockout: true,
+                authMethod: 'google',
+                lockedUntil: $lockedUntil?->toIso8601String()
+            );
+
+            return $this->redirectWithLockout($request, 'login', $seconds, $lockedUntil);
         }
 
         // Validate Google email verification flag if present
@@ -89,6 +193,28 @@ class GoogleAuthController extends Controller
         }
 
         if ($isVerified === false) {
+            $request->session()->forget('oauth_intended_role');
+            $emailStatus = LoginAttemptService::recordFailure($normalizedEmail);
+            LoginAttemptService::recordGoogleIpFailure($request->ip());
+
+            ActivityLogService::recordFailedLogin(
+                user: $existingUser,
+                email: $normalizedEmail,
+                request: $request,
+                isLockout: $emailStatus['is_locked'],
+                authMethod: 'google',
+                lockedUntil: $emailStatus['locked_until']?->toIso8601String()
+            );
+
+            if ($emailStatus['is_locked']) {
+                return $this->redirectWithLockout(
+                    $request,
+                    'login',
+                    $emailStatus['seconds_remaining'],
+                    $emailStatus['locked_until']
+                );
+            }
+
             return redirect()->route('login')->withErrors([
                 'email' => 'Your Google email address has not been verified by Google. Please verify it before continuing.',
             ]);
@@ -100,16 +226,32 @@ class GoogleAuthController extends Controller
             $intendedRole = null;
         }
 
-        // 1. Check if user already exists by Google ID or by email
-        $user = User::where('google_id', $googleId)->first();
-
-        if (! $user) {
-            $user = User::where('email', $googleEmail)->first();
-        }
+        // 1. Existing user login / account linking
+        $user = $existingUser;
 
         if ($user) {
             // Prevent changing existing role when registering with a conflicting intent
             if ($intendedRole !== null && $user->role !== $intendedRole) {
+                $emailStatus = LoginAttemptService::recordFailure($normalizedEmail);
+
+                ActivityLogService::recordFailedLogin(
+                    user: $user,
+                    email: $normalizedEmail,
+                    request: $request,
+                    isLockout: $emailStatus['is_locked'],
+                    authMethod: 'google',
+                    lockedUntil: $emailStatus['locked_until']?->toIso8601String()
+                );
+
+                if ($emailStatus['is_locked']) {
+                    return $this->redirectWithLockout(
+                        $request,
+                        'login',
+                        $emailStatus['seconds_remaining'],
+                        $emailStatus['locked_until']
+                    );
+                }
+
                 $roleLabel = $user->role === 'supplier' ? 'an Event Partner' : 'a '.ucfirst($user->role);
 
                 return redirect()->route('login')->withErrors([
@@ -139,6 +281,12 @@ class GoogleAuthController extends Controller
                     'rejection_reason' => null,
                 ]);
             }
+
+            LoginAttemptService::clear($normalizedEmail, $request->ip());
+            if ($user->email !== $normalizedEmail) {
+                LoginAttemptService::clear($user->email);
+            }
+            $request->session()->forget('login_lockout');
 
             Auth::login($user, remember: true);
             $request->session()->regenerate();
@@ -174,6 +322,16 @@ class GoogleAuthController extends Controller
 
             NotificationService::notifyAdminNewSupplier($user);
 
+            ActivityLogService::log(
+                activityType: 'account_registered',
+                description: "Event Partner account registered via Google ({$user->email}).",
+                user: $user,
+                request: $request
+            );
+
+            LoginAttemptService::clear($normalizedEmail, $request->ip());
+            $request->session()->forget('login_lockout');
+
             Auth::login($user, remember: true);
             $request->session()->regenerate();
 
@@ -195,9 +353,50 @@ class GoogleAuthController extends Controller
 
         NotificationService::notifyAdminNewCustomer($user);
 
+        ActivityLogService::log(
+            activityType: 'account_registered',
+            description: "Customer account registered via Google ({$user->email}).",
+            user: $user,
+            request: $request
+        );
+
+        LoginAttemptService::clear($normalizedEmail, $request->ip());
+        $request->session()->forget('login_lockout');
+
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
         return redirect()->intended(route('customer.dashboard', absolute: false));
+    }
+
+    /**
+     * Resolve the route to redirect back to when Google authentication fails.
+     */
+    protected function resolveFailureRedirectRoute(?string $intendedRole): string
+    {
+        return match ($intendedRole) {
+            'supplier' => 'supplier.register',
+            'customer' => 'register',
+            default => 'login',
+        };
+    }
+
+    /**
+     * Redirect with a clear login restriction error and lockout metadata.
+     */
+    protected function redirectWithLockout(
+        Request $request,
+        string $routeName,
+        int $secondsRemaining,
+        ?Carbon $lockedUntil = null
+    ): RedirectResponse {
+        $request->session()->flash(
+            'login_lockout',
+            LoginAttemptService::buildLockoutPayload($secondsRemaining, $lockedUntil)
+        );
+
+        return redirect()->route($routeName)->withErrors([
+            'email' => LoginAttemptService::formatLockoutMessage($secondsRemaining, $lockedUntil),
+        ]);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,6 +61,13 @@ class ProfileController extends Controller
 
         $user->save();
 
+        ActivityLogService::log(
+            activityType: 'profile_updated',
+            description: ActivityLogService::roleLabel($user->role)." {$user->name} updated their account profile.",
+            user: $user,
+            request: $request
+        );
+
         // Redirect the user to the appropriate settings page based on their role
         if ($user->role === 'supplier') {
             return Redirect::route('supplier.settings');
@@ -91,6 +99,13 @@ class ProfileController extends Controller
         $this->deleteLocalAvatar($user);
         $user->avatar = null;
         $user->save();
+
+        ActivityLogService::log(
+            activityType: 'profile_updated',
+            description: ActivityLogService::roleLabel($user->role)." {$user->name} removed their profile picture.",
+            user: $user,
+            request: $request
+        );
 
         return Redirect::route('profile.edit')->with('success', 'Profile picture removed.');
     }

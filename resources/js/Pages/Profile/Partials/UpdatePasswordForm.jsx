@@ -1,4 +1,5 @@
 import InputError from '@/Components/InputError';
+import PasswordStrengthChecklist, { PasswordMatchIndicator } from '@/Components/PasswordStrengthChecklist';
 import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
@@ -129,6 +130,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                     </div>
 
                     <InputError message={errors.password} className="mt-1.5" />
+                    <PasswordStrengthChecklist password={data.password} />
                 </div>
 
                 {/* Confirm Password */}
@@ -150,6 +152,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                             type={showConfirm ? 'text' : 'password'}
                             className="w-full rounded-2xl border border-warmbeige bg-white px-4 py-2.5 pr-11 text-sm text-softcharcoal shadow-xs transition focus:border-champagnegold focus:outline-none focus:ring-2 focus:ring-champagne"
                             autoComplete="new-password"
+                            required
                         />
                         <button
                             type="button"
@@ -161,6 +164,10 @@ export default function UpdatePasswordForm({ className = '' }) {
                         </button>
                     </div>
 
+                    <PasswordMatchIndicator
+                        password={data.password}
+                        confirmation={data.password_confirmation}
+                    />
                     <InputError
                         message={errors.password_confirmation}
                         className="mt-1.5"

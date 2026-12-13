@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Services\LoginAttemptService;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -42,15 +42,35 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        $email = LoginAttemptService::normalizeEmail($this->string('email')->toString());
+
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            $status = LoginAttemptService::recordFailure($email);
+
+            if ($status['is_locked']) {
+                $this->session()->flash(
+                    'login_lockout',
+                    LoginAttemptService::buildLockoutPayload(
+                        $status['seconds_remaining'],
+                        $status['locked_until']
+                    )
+                );
+
+                throw ValidationException::withMessages([
+                    'email' => LoginAttemptService::formatLockoutMessage(
+                        $status['seconds_remaining'],
+                        $status['locked_until']
+                    ),
+                ]);
+            }
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => LoginAttemptService::formatFailedAttemptMessage($status['remaining_attempts']),
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey());
+        LoginAttemptService::clear($email, $this->ip());
+        $this->session()->forget('login_lockout');
     }
 
     /**
@@ -60,19 +80,24 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        $email = LoginAttemptService::normalizeEmail($this->string('email')->toString());
+
+        if (! LoginAttemptService::isLockedOut($email)) {
             return;
         }
 
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = LoginAttemptService::secondsRemaining($email);
+        $lockedUntil = LoginAttemptService::lockedUntil($email);
+
+        $this->session()->flash(
+            'login_lockout',
+            LoginAttemptService::buildLockoutPayload($seconds, $lockedUntil)
+        );
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+            'email' => LoginAttemptService::formatLockoutMessage($seconds, $lockedUntil),
         ]);
     }
 
@@ -81,6 +106,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(LoginAttemptService::normalizeEmail($this->string('email')->toString()).'|'.$this->ip());
     }
 }
