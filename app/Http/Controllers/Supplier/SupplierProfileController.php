@@ -3,48 +3,33 @@
 namespace App\Http\Controllers\Supplier;
 
 use App\Http\Controllers\Controller;
-use App\Models\SupplierCategory;
-use App\Models\SupplierPortfolio;
+use App\Services\ActivityLogService;
 use App\Services\NotificationService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Inertia\Inertia;
 
 class SupplierProfileController extends Controller
 {
     /**
      * Show supplier business profile.
      */
-    public function edit()
+    public function edit(): RedirectResponse
     {
-        $profile = Auth::user()
-            ->supplierProfile()
-            ->with('categories')
-            ->first();
-
-        return Inertia::render('Supplier/BusinessProfile/Edit', [
-            'profile' => $profile,
-
-            'categories' => SupplierCategory::where('is_active', true)
-                ->where('is_active', true)
-                ->orderBy('name')
-                ->get(),
-
-            'portfolios' => SupplierPortfolio::where('supplier_id', Auth::id())
-                ->with('images')
-                ->latest()
-                ->take(4)
-                ->get(),
-        ]);
+        return redirect()->route('supplier.settings');
     }
 
     /**
      * Update supplier business profile.
      */
-    public function update(Request $request)
+    public function update(Request $request): RedirectResponse
     {
         $user = Auth::user();
+
+        if (! $user || $user->role !== 'supplier') {
+            abort(403);
+        }
 
         $validated = $request->validate([
             'business_name' => [
@@ -123,6 +108,9 @@ class SupplierProfileController extends Controller
             ]
         );
 
+        $wasApproved = $profile->status === 'approved';
+        $wasRejected = $profile->status === 'rejected';
+
         /*
         |--------------------------------------------------------------------------
         | Profile Picture
@@ -132,7 +120,6 @@ class SupplierProfileController extends Controller
         $profilePicture = $profile->profile_picture;
 
         if ($request->hasFile('profile_picture')) {
-
             if ($profilePicture) {
                 Storage::disk('public')->delete($profilePicture);
             }
@@ -151,7 +138,6 @@ class SupplierProfileController extends Controller
         $coverPhoto = $profile->cover_photo;
 
         if ($request->hasFile('cover_photo')) {
-
             if ($coverPhoto) {
                 Storage::disk('public')->delete($coverPhoto);
             }
@@ -167,7 +153,7 @@ class SupplierProfileController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $profile->update([
+        $profileData = [
             'business_name' => $validated['business_name'],
             'description' => $validated['description'] ?? null,
             'contact_number' => $validated['contact_number'] ?? null,
@@ -176,14 +162,18 @@ class SupplierProfileController extends Controller
             'cover_photo' => $coverPhoto,
             'years_of_experience' => $validated['years_of_experience'] ?? null,
             'facebook_page' => $validated['facebook_page'] ?? null,
+        ];
 
-            // Important:
-            // Updating the profile sends it back to admin review.
-            'status' => 'pending',
+        // Approved profiles stay approved on normal edits; pending and rejected profiles require admin review.
+        if (! $wasApproved) {
+            $profileData['status'] = 'pending';
 
-            // Remove the previous rejection reason.
-            'rejection_reason' => null,
-        ]);
+            if ($wasRejected) {
+                $profileData['rejection_reason'] = null;
+            }
+        }
+
+        $profile->update($profileData);
 
         /*
         |--------------------------------------------------------------------------
@@ -195,7 +185,29 @@ class SupplierProfileController extends Controller
             $validated['supplier_category_ids'] ?? []
         );
 
-        // Notify admin that supplier updated profile and awaits review
+        ActivityLogService::log(
+            activityType: 'profile_updated',
+            description: "Updated Event Partner business profile '{$profile->business_name}' (status: {$profile->status}).",
+            user: $user,
+            request: $request,
+            metadata: [
+                'supplier_profile_id' => $profile->id,
+                'status' => $profile->status,
+            ]
+        );
+
+        if ($wasApproved) {
+            return redirect()
+                ->route('supplier.settings')
+                ->with(
+                    'success',
+                    'Your business profile has been updated.'
+                );
+        }
+
+        $user->setRelation('supplierProfile', $profile->fresh());
+
+        // Notify admin that pending/rejected supplier updated profile and awaits review
         NotificationService::notifyAdminSupplierProfileUpdated($user);
 
         return redirect()

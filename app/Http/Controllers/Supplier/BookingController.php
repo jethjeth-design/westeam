@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Package;
 use App\Notifications\ReviewReminderNotification;
+use App\Services\ActivityLogService;
 use App\Services\BookingEmailService;
 use App\Services\GoogleCalendarService;
 use App\Services\NotificationService;
@@ -127,6 +128,14 @@ class BookingController extends Controller
             logger()->error('Google Calendar sync upon accept failed: '.$e->getMessage());
         }
 
+        ActivityLogService::log(
+            activityType: 'booking_updated',
+            description: "Accepted booking item '{$item->item_name}' for booking {$booking->booking_reference}.",
+            user: $request->user(),
+            request: $request,
+            metadata: ['booking_id' => $booking->id, 'booking_item_id' => $item->id]
+        );
+
         return back()->with('success', "You have accepted the booking for '{$item->item_name}'.");
     }
 
@@ -176,6 +185,14 @@ class BookingController extends Controller
             logger()->error('Google Calendar remove upon reject failed: '.$e->getMessage());
         }
 
+        ActivityLogService::log(
+            activityType: 'booking_updated',
+            description: "Declined booking item '{$item->item_name}' for booking {$booking->booking_reference}.",
+            user: $request->user(),
+            request: $request,
+            metadata: ['booking_id' => $booking->id, 'booking_item_id' => $item->id]
+        );
+
         return back()->with('success', 'Booking request has been declined.');
     }
 
@@ -206,6 +223,14 @@ class BookingController extends Controller
                 Package::find($item->item_id)?->syncPerformanceAndTopStatus();
             }
         });
+
+        ActivityLogService::log(
+            activityType: 'booking_updated',
+            description: "Marked booking item '{$item->item_name}' as completed.",
+            user: $request->user(),
+            request: $request,
+            metadata: ['booking_id' => $item->booking_id, 'booking_item_id' => $item->id]
+        );
 
         return back()->with('success', 'Service marked as completed!');
     }
@@ -268,6 +293,14 @@ class BookingController extends Controller
             }
         }
 
+        ActivityLogService::log(
+            activityType: 'booking_updated',
+            description: "Accepted team package booking {$booking->booking_reference} for '{$booking->event_name}'.",
+            user: $supplier,
+            request: $request,
+            metadata: ['booking_id' => $booking->id]
+        );
+
         return back()->with('success', "Team Package for '{$booking->event_name}' accepted on behalf of the entire team!");
     }
 
@@ -316,6 +349,14 @@ class BookingController extends Controller
                 logger()->error('Google Calendar remove coordinator reject failed: '.$e->getMessage());
             }
         }
+
+        ActivityLogService::log(
+            activityType: 'booking_updated',
+            description: "Declined team package booking {$booking->booking_reference} for '{$booking->event_name}'.",
+            user: $supplier,
+            request: $request,
+            metadata: ['booking_id' => $booking->id]
+        );
 
         return back()->with('success', 'Team package booking has been declined.');
     }

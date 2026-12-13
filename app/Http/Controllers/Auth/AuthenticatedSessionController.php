@@ -28,6 +28,7 @@ class AuthenticatedSessionController extends Controller
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
+            'lockout' => $request->session()->get('login_lockout'),
             'bookingItem' => $bookingItem,
             'bookingPackage' => ($bookingItem && $bookingItem['type'] === 'package') ? $bookingItem : null,
         ]);

@@ -1,5 +1,6 @@
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
+import PasswordStrengthChecklist, { PasswordMatchIndicator } from '@/Components/PasswordStrengthChecklist';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
@@ -57,6 +58,7 @@ export default function ResetPassword({ token, email }) {
                     />
 
                     <InputError message={errors.password} className="mt-2" />
+                    <PasswordStrengthChecklist password={data.password} />
                 </div>
 
                 <div className="mt-4">
@@ -75,8 +77,13 @@ export default function ResetPassword({ token, email }) {
                         onChange={(e) =>
                             setData('password_confirmation', e.target.value)
                         }
+                        required
                     />
 
+                    <PasswordMatchIndicator
+                        password={data.password}
+                        confirmation={data.password_confirmation}
+                    />
                     <InputError
                         message={errors.password_confirmation}
                         className="mt-2"

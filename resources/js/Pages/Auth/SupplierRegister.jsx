@@ -1,6 +1,7 @@
 import GoogleButton from '@/Components/GoogleButton';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
+import PasswordStrengthChecklist, { PasswordMatchIndicator } from '@/Components/PasswordStrengthChecklist';
 import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
@@ -131,6 +132,7 @@ export default function Register() {
                     />
 
                     <InputError message={errors.password} className="mt-2" />
+                    <PasswordStrengthChecklist password={data.password} />
                 </div>
 
                 <div>
@@ -154,6 +156,10 @@ export default function Register() {
                         required
                     />
 
+                    <PasswordMatchIndicator
+                        password={data.password}
+                        confirmation={data.password_confirmation}
+                    />
                     <InputError
                         message={errors.password_confirmation}
                         className="mt-2"

@@ -10,6 +10,7 @@ use App\Models\Service;
 use App\Models\SupplierUnavailability;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use App\Services\BookingEmailService;
 use App\Services\GoogleCalendarService;
 use App\Services\NotificationService;
@@ -312,6 +313,18 @@ class BookingController extends Controller
             "New booking request submitted by {$request->user()->name}"
         );
 
+        ActivityLogService::log(
+            activityType: 'booking_created',
+            description: "Created booking {$booking->booking_reference} for '{$booking->event_name}' (₱".number_format((float) $booking->total_amount, 2).').',
+            user: $request->user(),
+            request: $request,
+            metadata: [
+                'booking_id' => $booking->id,
+                'booking_reference' => $booking->booking_reference,
+                'total_amount' => (float) $booking->total_amount,
+            ]
+        );
+
         return redirect()->route('customer.bookings.index')
             ->with('success', 'Your booking request has been successfully submitted!');
     }
@@ -388,6 +401,17 @@ class BookingController extends Controller
 
         NotificationService::notifyCustomerBookingCancelled($booking);
         NotificationService::notifyAdminBookingActivity($booking, "Booking cancelled by {$request->user()->name}");
+
+        ActivityLogService::log(
+            activityType: 'booking_cancelled',
+            description: "Cancelled booking {$booking->booking_reference} for '{$booking->event_name}'.",
+            user: $request->user(),
+            request: $request,
+            metadata: [
+                'booking_id' => $booking->id,
+                'booking_reference' => $booking->booking_reference,
+            ]
+        );
 
         return back()->with('success', 'Booking has been cancelled.');
     }
